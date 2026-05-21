@@ -91,13 +91,13 @@ function discoverInsights(today: DailySummary | null, yesterday: DailySummary | 
 
   // Fill to at least 3 cards
   if (insights.length === 0) {
-    insights.push({ emoji: '✨', type: '状态', text: '数据还不够多，再刷几天来看看' })
+    insights.push({ emoji: '✨', type: '状态', parts: [{ text: '数据还不够多，再刷几天来看看' }] })
   }
   if (insights.length < 3) {
-    insights.push({ emoji: '💡', type: '提示', text: '标记有用的视频，回头找更方便' })
+    insights.push({ emoji: '💡', type: '提示', parts: [{ text: '标记有用的视频，回头找更方便' }] })
   }
   if (insights.length < 3) {
-    insights.push({ emoji: '📊', type: '数据', text: '坚持记录，发现你的刷视频规律' })
+    insights.push({ emoji: '📊', type: '数据', parts: [{ text: '坚持记录，发现你的刷视频规律' }] })
   }
 
   return insights.slice(0, 3)
