@@ -1,0 +1,39 @@
+{
+  "name": "videodigest",
+  "version": "0.1.0",
+  "description": "视频消费追踪工具，让你知道刷了什么、学到了什么",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:dashboard": "vite",
+    "dev:extension": "vite build --watch --config extension/vite.config.ts",
+    "build:dashboard": "vite build",
+    "build:extension": "vite build --config extension/vite.config.ts && vite build --config extension/vite.config.ts --mode sw && vite build --config extension/vite.config.ts --mode content",
+    "build": "npm run build:extension && npm run build:dashboard",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint shared extension dashboard/src --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.42",
+    "@types/node": "^25.9.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@typescript-eslint/eslint-plugin": "^8.59.4",
+    "@typescript-eslint/parser": "^8.59.4",
+    "@vitejs/plugin-react": "^6.0.2",
+    "eslint": "^10.4.0",
+    "jsdom": "^29.1.1",
+    "puppeteer": "^25.0.4",
+    "terser": "^5.47.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.13",
+    "vitest": "^4.1.6"
+  },
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  }
+}

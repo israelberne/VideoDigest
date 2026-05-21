@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "jsx": "react-jsx",
+    "types": ["node", "chrome"],
+    "paths": {
+      "@shared/*": ["./shared/*"],
+      "@dashboard/*": ["./dashboard/src/*"]
+    }
+  },
+  "include": ["shared/**/*.ts", "extension/**/*.ts", "dashboard/src/**/*.ts", "dashboard/src/**/*.tsx"],
+  "exclude": ["node_modules", "dist", "extension/vite.config.ts", "vite.config.ts", "vitest.config.ts", "**/*.test.ts"]
+}

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — 全屏视觉风</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0A0A0F;
+    --accent: #E8C87A;
+    --accent-soft: #FF9F7F;
+    --text: #F0F0F5;
+    --text-dim: #B0B0C8;
+    --text-muted: #7A7A96;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232,200,122,0.2) transparent;
+  }
+  html::-webkit-scrollbar { width: 6px; }
+  html::-webkit-scrollbar-track { background: transparent; }
+  html::-webkit-scrollbar-thumb { background: rgba(232,200,122,0.2); border-radius: 3px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* ===== 全屏区块通用 ===== */
+  .section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 60px 8vw;
+    overflow: hidden;
+  }
+
+  /* ===== Hero 区 ===== */
+  .hero-section {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(232,200,122,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 20% 80%, rgba(255,159,127,0.04) 0%, transparent 60%),
+      var(--bg);
+    text-align: center;
+  }
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background: linear-gradient(to bottom, transparent, #0A0A0F);
+    pointer-events: none;
+  }
+
+  .hero-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero-title {
+    font-size: clamp(48px, 10vw, 140px);
+    font-weight: 700;
+    line-height: 1.0;
+    letter-spacing: -3px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .hero-title .dim {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: -1px;
+  }
+  .hero-tagline {
+    font-size: clamp(16px, 2.5vw, 24px);
+    color: var(--text);
+    font-weight: 300;
+    margin-top: 20px;
+  }
+  .hero-tagline em {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+  .platform-row {
+    display: flex;
+    gap: 3px;
+    margin-top: 40px;
+  }
+  .platform-chip {
+    padding: 8px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .platform-chip:first-child { border-radius: 8px 0 0 8px; }
+  .platform-chip:last-child { border-radius: 0 8px 8px 0; }
+  .platform-chip.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .platform-chip:hover:not(.active) {
+    color: var(--text);
+    border-color: rgba(255,255,255,0.25);
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    z-index: 2;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--text-muted), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ===== 时间区 ===== */
+  .time-section {
+    background:
+      radial-gradient(ellipse 100% 60% at 50% 50%, rgba(232,200,122,0.12) 0%, transparent 60%),
+      linear-gradient(180deg, #0A0A0F 0%, #0D0D18 100%);
+    text-align: center;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .time-giant {
+    font-size: clamp(100px, 25vw, 320px);
+    font-weight: 700;
+    line-height: 0.85;
+    color: var(--accent);
+    letter-spacing: -8px;
+    font-family: 'Space Grotesk', sans-serif;
+    text-shadow: 0 0 120px rgba(232,200,122,0.15);
+  }
+  .time-colon { opacity: 0.3; }
+  .time-sublabel {
+    font-size: 18px;
+    color: var(--text-dim);
+    font-weight: 300;
+    margin-top: 20px;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 10px 24px;
+    background: rgba(255,159,127,0.08);
+    border: 1px solid rgba(255,159,127,0.15);
+    border-radius: 40px;
+    font-size: 15px;
+    color: var(--accent-soft);
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+  }
+
+  /* ===== 分类区 ===== */
+  .cat-section {
+    background:
+      radial-gradient(ellipse 70% 50% at 70% 60%, rgba(232,200,122,0.06) 0%, transparent 60%),
+      linear-gradient(180deg, #0D0D18 0%, #0A0A0F 100%);
+  }
+  .cat-section-inner {
+    width: 100%;
+    max-width: 1100px;
+  }
+  .cat-stack-bar {
+    display: flex;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    background: rgba(255,255,255,0.04);
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-items {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .cat-item {
+    text-align: center;
+    padding: 32px 16px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .cat-item-pct {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1;
+  }
+  .cat-item-name {
+    font-size: 16px;
+    font-weight: 400;
+    margin-top: 8px;
+  }
+  .cat-insight {
+    margin-top: 48px;
+    padding: 20px 28px;
+    background: rgba(232,200,122,0.04);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 700px;
+  }
+  .cat-insight strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ===== 热力图区 ===== */
+  .heatmap-section {
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 50%, rgba(232,200,122,0.06) 0%, transparent 50%),
+      linear-gradient(180deg, #0A0A0F 0%, #0E0E1A 50%, #0A0A0F 100%);
+  }
+  .heatmap-section-inner {
+    width: 100%;
+    max-width: 900px;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+  .heatmap-header h3 {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-block {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+  .h-cell {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .h-cell:hover {
+    transform: scale(1.12);
+    z-index: 1;
+  }
+  .h-cell.l1 { background: rgba(232,200,122,0.18); }
+  .h-cell.l2 { background: rgba(232,200,122,0.28); box-shadow: 0 0 8px rgba(232,200,122,0.05); }
+  .h-cell.l3 { background: rgba(232,200,122,0.42); box-shadow: 0 0 16px rgba(232,200,122,0.08); }
+  .h-cell.l4 { background: rgba(232,200,122,0.65); box-shadow: 0 0 24px rgba(232,200,122,0.12); }
+  .h-cell.l5 { background: rgba(232,200,122,0.90); box-shadow: 0 0 36px rgba(232,200,122,0.2); }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 24px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .hs-val {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .hs-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* ===== 偏好发现区 ===== */
+  .pref-section {
+    background:
+      radial-gradient(ellipse 60% 60% at 30% 70%, rgba(255,159,127,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse 60% 60% at 70% 30%, rgba(232,200,122,0.05) 0%, transparent 50%),
+      linear-gradient(180deg, #0A0A0F 0%, #0F0F1C 50%, #0A0A0F 100%);
+  }
+  .pref-section-inner {
+    width: 100%;
+    max-width: 1100px;
+  }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .pref-card {
+    padding: 40px 28px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 240px;
+  }
+  .pref-card:nth-child(1) {
+    background: linear-gradient(160deg, rgba(232,200,122,0.10) 0%, rgba(232,200,122,0.02) 100%);
+    border: 1px solid rgba(232,200,122,0.12);
+  }
+  .pref-card:nth-child(2) {
+    background: linear-gradient(160deg, rgba(255,159,127,0.10) 0%, rgba(255,159,127,0.02) 100%);
+    border: 1px solid rgba(255,159,127,0.12);
+  }
+  .pref-card:nth-child(3) {
+    background: linear-gradient(160deg, rgba(160,140,220,0.10) 0%, rgba(160,140,220,0.02) 100%);
+    border: 1px solid rgba(160,140,220,0.12);
+  }
+  .pref-emoji {
+    font-size: 40px;
+    margin-bottom: 16px;
+  }
+  .pref-type {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+  .pref-text {
+    font-size: 18px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .pref-text strong { font-weight: 500; color: var(--accent); }
+
+  /* ===== 收藏区 ===== */
+  .bookmark-section {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 80%, rgba(232,200,122,0.04) 0%, transparent 60%),
+      linear-gradient(180deg, #0A0A0F 0%, #0D0D18 100%);
+  }
+  .bookmark-inner {
+    width: 100%;
+    max-width: 800px;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .bm-ratio-visual {
+    width: 200px;
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+  .bm-ratio-text {
+    font-size: 18px;
+    color: var(--text-dim);
+  }
+  .bm-ratio-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .bm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 14px;
+    font-size: 15px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .bm-item:hover {
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(232,200,122,0.12);
+  }
+  .bm-star { color: var(--accent); font-size: 16px; }
+  .bm-source {
+    margin-left: auto;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+  }
+  .bm-comment {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 32px;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ===== 海报区 ===== */
+  .poster-section {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 40%, rgba(232,200,122,0.06) 0%, transparent 60%),
+      linear-gradient(180deg, #0D0D18 0%, #0A0A0F 100%);
+  }
+  .poster-inner {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+    max-width: 900px;
+  }
+  .poster-preview {
+    width: 280px;
+    flex-shrink: 0;
+    aspect-ratio: 3/4;
+    background: linear-gradient(160deg, #1A1A2E 0%, #0A0A0F 100%);
+    border: 1px solid rgba(232,200,122,0.15);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 80px rgba(232,200,122,0.06);
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 30%, rgba(232,200,122,0.06), transparent 50%);
+  }
+  .p-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .p-time {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    position: relative;
+  }
+  .p-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    position: relative;
+  }
+  .p-cats {
+    display: flex;
+    gap: 6px;
+    margin-top: 14px;
+    position: relative;
+  }
+  .p-cat {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .poster-cta {
+    flex: 1;
+  }
+  .poster-cta-text {
+    font-size: clamp(24px, 4vw, 40px);
+    font-weight: 300;
+    color: var(--text-dim);
+    line-height: 1.4;
+    margin-bottom: 32px;
+  }
+  .poster-cta-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .poster-btn {
+    padding: 16px 40px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    transition: transform 0.2s, box-shadow 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .poster-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(232,200,122,0.25);
+  }
+
+  /* ===== 区块间渐变分隔线 ===== */
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(232,200,122,0.15) 50%, transparent 100%);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+
+  /* ===== 滚动动画 ===== */
+  .section {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .hero-section {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 768px) {
+    .cat-items { grid-template-columns: repeat(2, 1fr); }
+    .pref-grid { grid-template-columns: 1fr; }
+    .poster-inner { flex-direction: column; text-align: center; }
+    .poster-preview { width: 240px; }
+    .heat-stats-row { grid-template-columns: repeat(2, 1fr); }
+    .bm-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero 区：全屏超大标题 -->
+<div class="section hero-section">
+  <div class="hero-date">2026.05.18 · SUN</div>
+  <h1 class="hero-title">刷会的<span class="dim">都是自个儿的</span></h1>
+  <div class="hero-tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+  <div class="platform-row">
+    <div class="platform-chip active">全部</div>
+    <div class="platform-chip">B站</div>
+    <div class="platform-chip">抖音</div>
+    <div class="platform-chip">快手</div>
+    <div class="platform-chip">小红书</div>
+  </div>
+  <div class="scroll-hint">scroll</div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 时间区：超大数字占满屏幕 -->
+<div class="section time-section">
+  <div class="section-label">TODAY</div>
+  <div class="time-giant">3<span class="time-colon">:</span>42</div>
+  <div class="time-sublabel">今日刷视频时长</div>
+  <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 分类区：全宽分类展示 -->
+<div class="section cat-section">
+  <div class="cat-section-inner">
+    <div class="section-label">CATEGORIES</div>
+    <div class="cat-stack-bar">
+      <div class="cat-segment" style="width:35%;background:var(--accent)"></div>
+      <div class="cat-segment" style="width:28%;background:rgba(232,200,122,0.55)"></div>
+      <div class="cat-segment" style="width:20%;background:rgba(232,200,122,0.35)"></div>
+      <div class="cat-segment" style="width:17%;background:var(--text-muted)"></div>
+    </div>
+    <div class="cat-items">
+      <div class="cat-item">
+        <div class="cat-item-pct" style="color:var(--accent)">35%</div>
+        <div class="cat-item-name" style="color:var(--accent)">美食</div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-item-pct" style="color:rgba(232,200,122,0.55)">28%</div>
+        <div class="cat-item-name" style="color:rgba(232,200,122,0.55)">游戏</div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-item-pct" style="color:rgba(232,200,122,0.35)">20%</div>
+        <div class="cat-item-name" style="color:rgba(232,200,122,0.35)">科技</div>
+      </div>
+      <div class="cat-item">
+        <div class="cat-item-pct" style="color:var(--text-muted)">17%</div>
+        <div class="cat-item-name" style="color:var(--text-muted)">其他</div>
+      </div>
+    </div>
+    <div class="cat-insight">
+      你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+    </div>
+  </div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 热力图区：全宽展示 -->
+<div class="section heatmap-section">
+  <div class="heatmap-section-inner">
+    <div class="section-label">HEATMAP</div>
+    <div class="heatmap-header">
+      <h3>30 天热力图</h3>
+      <div class="heatmap-legend-row">
+        <span>少</span>
+        <div class="legend-block" style="background:rgba(232,200,122,0.18)"></div>
+        <div class="legend-block" style="background:rgba(232,200,122,0.28)"></div>
+        <div class="legend-block" style="background:rgba(232,200,122,0.42)"></div>
+        <div class="legend-block" style="background:rgba(232,200,122,0.65)"></div>
+        <div class="legend-block" style="background:rgba(232,200,122,0.90)"></div>
+        <span>多</span>
+      </div>
+    </div>
+    <div class="heatmap-grid">
+      <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+      <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+      <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+      <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+      <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+      <div class="h-cell l2"></div><div class="h-cell"></div>
+    </div>
+    <div class="heat-stats-row">
+      <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+      <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+      <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+      <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 偏好发现区：大卡片横排 -->
+<div class="section pref-section">
+  <div class="pref-section-inner">
+    <div class="section-label">DISCOVERY</div>
+    <div class="pref-grid">
+      <div class="pref-card">
+        <div class="pref-emoji">🫏</div>
+        <div class="pref-type">新兴趣</div>
+        <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+      </div>
+      <div class="pref-card">
+        <div class="pref-emoji">🍳</div>
+        <div class="pref-type">趋势</div>
+        <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+      </div>
+      <div class="pref-card">
+        <div class="pref-emoji">🌙</div>
+        <div class="pref-type">规律</div>
+        <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 收藏区 -->
+<div class="section bookmark-section">
+  <div class="bookmark-inner">
+    <div class="section-label">BOOKMARKS</div>
+    <div class="bm-header">
+      <div class="bm-ratio-visual">
+        <div class="bm-ratio-fill" style="width:6%"></div>
+      </div>
+      <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+    </div>
+    <div class="bm-list">
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        红烧肉的正确做法，肥而不腻
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        2026 前端趋势：Signal 成为主流
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        5 个习惯让你早上自然醒
+        <span class="bm-source">抖音</span>
+      </div>
+    </div>
+    <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+  </div>
+  <div class="section-divider"></div>
+</div>
+
+<!-- 海报区 -->
+<div class="section poster-section">
+  <div class="poster-inner">
+    <div class="poster-preview">
+      <div class="p-title">刷会的都是自个儿的</div>
+      <div class="p-time">3:42</div>
+      <div class="p-sub">5月18日 · 周日</div>
+      <div class="p-cats">
+        <span class="p-cat" style="background:rgba(232,200,122,0.15);color:var(--accent)">美食 35%</span>
+        <span class="p-cat" style="background:rgba(232,200,122,0.08);color:rgba(232,200,122,0.55)">游戏 28%</span>
+      </div>
+    </div>
+    <div class="poster-cta">
+      <div class="poster-cta-text">把今天的刷屏记录<br>变成一张<strong>海报</strong></div>
+      <button class="poster-btn">生成今日海报</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Intersection Observer: 滚动时淡入各区块
+  const sections = document.querySelectorAll('.section:not(.hero-section)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>

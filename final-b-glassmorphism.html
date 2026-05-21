@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — 玻璃拟态风</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(135deg, #1a0533 0%, #0d1b4a 25%, #1a1a5e 45%, #4a1942 70%, #2d0a3e 100%);
+    position: relative;
+  }
+
+  /* ===== 背景彩色模糊圆形 blob ===== */
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-blob.purple1 {
+    width: 600px; height: 600px;
+    top: -15%; left: -10%;
+    background: rgba(138, 43, 226, 0.45);
+  }
+  .bg-blob.blue1 {
+    width: 500px; height: 500px;
+    top: 20%; right: -8%;
+    background: rgba(30, 144, 255, 0.35);
+  }
+  .bg-blob.pink1 {
+    width: 450px; height: 450px;
+    bottom: -10%; left: 30%;
+    background: rgba(255, 105, 180, 0.3);
+  }
+  .bg-blob.blue2 {
+    width: 350px; height: 350px;
+    top: 60%; left: -5%;
+    background: rgba(0, 191, 255, 0.25);
+  }
+  .bg-blob.purple2 {
+    width: 300px; height: 300px;
+    top: 5%; right: 25%;
+    background: rgba(148, 0, 211, 0.2);
+  }
+  .bg-blob.pink2 {
+    width: 280px; height: 280px;
+    bottom: 10%; right: 10%;
+    background: rgba(255, 20, 147, 0.2);
+  }
+
+  /* ===== 仪表盘布局 ===== */
+  .dashboard {
+    width: 100%;
+    padding: 20px 28px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== 毛玻璃通用卡片 ===== */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  /* ===== 顶部 Hero ===== */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .hero-title {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(138, 43, 226, 0.4), 0 0 80px rgba(30, 144, 255, 0.2);
+  }
+  .hero-title .dim {
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 300;
+  }
+  .hero-meta {
+    text-align: right;
+    padding-bottom: 8px;
+  }
+  .hero-meta .date {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .hero-meta .tagline {
+    font-size: 16px;
+    color: #fff;
+    margin-top: 8px;
+    font-weight: 300;
+  }
+  .hero-meta .tagline em {
+    color: #fff;
+    font-style: normal;
+    font-weight: 600;
+    text-shadow: 0 0 20px rgba(138, 43, 226, 0.5), 0 0 40px rgba(30, 144, 255, 0.3);
+  }
+
+  /* ===== 平台标签：毛玻璃胶囊 ===== */
+  .platform-row {
+    display: flex;
+    gap: 8px;
+  }
+  .platform-chip {
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .platform-chip.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+    font-weight: 600;
+    box-shadow: 0 0 20px rgba(138, 43, 226, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .platform-chip:hover:not(.active) {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* ===== 主区域 ===== */
+  .main-area {
+    display: grid;
+    grid-template-columns: 3fr 5fr 3fr;
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ===== 左栏：时间 + 分类 ===== */
+  .time-hero {
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+  .time-number {
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 0.85;
+    color: #fff;
+    letter-spacing: -4px;
+    font-family: 'Space Grotesk', sans-serif;
+    text-shadow: 0 0 60px rgba(138, 43, 226, 0.5), 0 0 120px rgba(30, 144, 255, 0.3);
+  }
+  .time-colon { opacity: 0.4; }
+  .time-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    background: rgba(255, 105, 180, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 105, 180, 0.25);
+    border-radius: 10px;
+    font-size: 12px;
+    color: #ff9ecf;
+    font-weight: 500;
+  }
+
+  .cat-stack { flex: 1; display: flex; flex-direction: column; }
+  .cat-stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    flex-shrink: 0;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .cat-legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .cat-legend-pct {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+  .cat-insight {
+    margin-top: auto;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-left: 3px solid rgba(138, 43, 226, 0.6);
+    border-radius: 0 10px 10px 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .cat-insight strong {
+    color: #fff;
+    font-weight: 500;
+    text-shadow: 0 0 12px rgba(138, 43, 226, 0.5);
+  }
+
+  /* ===== 中栏：热力图 ===== */
+  .heatmap-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .heatmap-header h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+  }
+  .legend-block {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 50px);
+    grid-template-rows: repeat(5, 50px);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .h-cell {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .h-cell.l1 {
+    background: rgba(138, 43, 226, 0.15);
+    border-color: rgba(138, 43, 226, 0.2);
+  }
+  .h-cell.l2 {
+    background: rgba(30, 144, 255, 0.2);
+    border-color: rgba(30, 144, 255, 0.25);
+  }
+  .h-cell.l3 {
+    background: rgba(138, 43, 226, 0.3);
+    border-color: rgba(138, 43, 226, 0.35);
+  }
+  .h-cell.l4 {
+    background: rgba(30, 144, 255, 0.4);
+    border-color: rgba(30, 144, 255, 0.45);
+  }
+  .h-cell.l5 {
+    background: rgba(255, 105, 180, 0.4);
+    border-color: rgba(255, 105, 180, 0.45);
+    box-shadow: 0 0 12px rgba(255, 105, 180, 0.2);
+  }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    flex-shrink: 0;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+  }
+  .hs-val {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    text-shadow: 0 0 20px rgba(138, 43, 226, 0.4);
+  }
+  .hs-label {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 2px;
+  }
+
+  /* 偏好发现 */
+  .pref-section {
+    margin-top: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pref-section .card-tag { margin-bottom: 8px; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1;
+  }
+  .pref-card {
+    padding: 14px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .pref-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+  .pref-card .pref-emoji {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .pref-card .pref-type {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.35);
+    margin-bottom: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+  .pref-card .pref-text {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.4;
+  }
+  .pref-card .pref-text strong {
+    font-weight: 500;
+    color: #fff;
+    text-shadow: 0 0 12px rgba(138, 43, 226, 0.5);
+  }
+
+  /* ===== 右栏 ===== */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 收藏 */
+  .bookmark-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bm-ratio-visual {
+    width: 140px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(138, 43, 226, 0.8), rgba(255, 105, 180, 0.8));
+    border-radius: 3px;
+  }
+  .bm-ratio-text {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .bm-ratio-text strong {
+    color: #fff;
+    font-weight: 500;
+  }
+  .bm-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    transition: background 0.15s;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .bm-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .bm-star { color: rgba(255, 105, 180, 0.9); font-size: 12px; }
+  .bm-source {
+    margin-left: auto;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: rgba(255, 255, 255, 0.35);
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+  }
+  .bm-comment {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-top: 8px;
+    font-style: italic;
+    flex-shrink: 0;
+  }
+
+  /* 海报预览 */
+  .poster-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 200px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 30%, rgba(138, 43, 226, 0.15), transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(30, 144, 255, 0.1), transparent 50%);
+  }
+  .poster-preview .p-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+    position: relative;
+    text-shadow: 0 0 16px rgba(138, 43, 226, 0.4);
+  }
+  .poster-preview .p-time {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    position: relative;
+    text-shadow: 0 0 30px rgba(30, 144, 255, 0.4), 0 0 60px rgba(138, 43, 226, 0.3);
+  }
+  .poster-preview .p-sub {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 2px;
+    position: relative;
+  }
+  .poster-preview .p-cats {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+    position: relative;
+  }
+  .poster-preview .p-cat {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .poster-btn {
+    padding: 8px 20px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    transition: all 0.2s;
+  }
+  .poster-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(138, 43, 226, 0.3);
+  }
+
+  /* ===== 动画 ===== */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dashboard > * { animation: slideUp 0.5s ease both; }
+  .main-area { animation-delay: 0.05s; }
+
+  /* ===== 分类条颜色覆盖 ===== */
+  .cat-segment-1 { background: rgba(138, 43, 226, 0.8) !important; }
+  .cat-segment-2 { background: rgba(30, 144, 255, 0.6) !important; }
+  .cat-segment-3 { background: rgba(255, 105, 180, 0.5) !important; }
+  .cat-segment-4 { background: rgba(255, 255, 255, 0.15) !important; }
+
+  .cat-dot-1 { background: rgba(138, 43, 226, 0.8) !important; }
+  .cat-dot-2 { background: rgba(30, 144, 255, 0.6) !important; }
+  .cat-dot-3 { background: rgba(255, 105, 180, 0.5) !important; }
+  .cat-dot-4 { background: rgba(255, 255, 255, 0.15) !important; }
+
+  @media (max-width: 900px) {
+    .main-area { grid-template-columns: 1fr; }
+    .dashboard { height: auto; overflow-y: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-blob purple1"></div>
+<div class="bg-blob blue1"></div>
+<div class="bg-blob pink1"></div>
+<div class="bg-blob blue2"></div>
+<div class="bg-blob purple2"></div>
+<div class="bg-blob pink2"></div>
+
+<div class="dashboard">
+
+  <!-- 顶部 Hero -->
+  <div class="hero-section">
+    <div>
+      <h1 class="hero-title">刷会的<br><span class="dim">都是自个儿的</span></h1>
+    </div>
+    <div class="hero-meta">
+      <div class="date">2026.05.18 · SUN</div>
+      <div class="tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+    </div>
+  </div>
+
+  <!-- 平台 -->
+  <div class="platform-row">
+    <div class="platform-chip active">全部</div>
+    <div class="platform-chip">B站</div>
+    <div class="platform-chip">抖音</div>
+    <div class="platform-chip">快手</div>
+    <div class="platform-chip">小红书</div>
+  </div>
+
+  <!-- 主区域：三栏 -->
+  <div class="main-area">
+
+    <!-- 左栏：时间 + 分类 -->
+    <div class="glass-card">
+      <div class="card-tag">TODAY</div>
+      <div class="time-hero">
+        <div class="time-number">3<span class="time-colon">:</span>42</div>
+        <div class="time-label">今日刷视频时长</div>
+        <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+      </div>
+      <div class="cat-stack">
+        <div class="cat-stack-bar">
+          <div class="cat-segment cat-segment-1" style="width:35%"></div>
+          <div class="cat-segment cat-segment-2" style="width:28%"></div>
+          <div class="cat-segment cat-segment-3" style="width:20%"></div>
+          <div class="cat-segment cat-segment-4" style="width:17%"></div>
+        </div>
+        <div class="cat-legend">
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot cat-dot-1"></div>
+            美食 <span class="cat-legend-pct">35%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot cat-dot-2"></div>
+            游戏 <span class="cat-legend-pct">28%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot cat-dot-3"></div>
+            科技 <span class="cat-legend-pct">20%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot cat-dot-4"></div>
+            其他 <span class="cat-legend-pct">17%</span>
+          </div>
+        </div>
+        <div class="cat-insight">
+          你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+        </div>
+      </div>
+    </div>
+
+    <!-- 中栏：热力图 + 偏好 -->
+    <div class="glass-card heatmap-wrap">
+      <div class="card-tag">HEATMAP</div>
+      <div class="heatmap-header">
+        <h3>30 天热力图</h3>
+        <div class="heatmap-legend-row">
+          <span>少</span>
+          <div class="legend-block" style="background:rgba(138,43,226,0.15)"></div>
+          <div class="legend-block" style="background:rgba(30,144,255,0.2)"></div>
+          <div class="legend-block" style="background:rgba(138,43,226,0.3)"></div>
+          <div class="legend-block" style="background:rgba(30,144,255,0.4)"></div>
+          <div class="legend-block" style="background:rgba(255,105,180,0.4)"></div>
+          <span>多</span>
+        </div>
+      </div>
+      <div class="heatmap-grid">
+        <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+        <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+        <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+        <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+        <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+        <div class="h-cell l2"></div><div class="h-cell"></div>
+      </div>
+      <div class="heat-stats-row">
+        <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+        <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+        <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+        <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+      </div>
+
+      <!-- 偏好发现 -->
+      <div class="pref-section">
+        <div class="card-tag">DISCOVERY</div>
+        <div class="pref-grid">
+          <div class="pref-card">
+            <div class="pref-emoji">🫏</div>
+            <div class="pref-type">新兴趣</div>
+            <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🍳</div>
+            <div class="pref-type">趋势</div>
+            <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🌙</div>
+            <div class="pref-type">规律</div>
+            <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：收藏 + 海报 -->
+    <div class="right-col">
+      <div class="glass-card bookmark-section">
+        <div class="card-tag">BOOKMARKS</div>
+        <div class="bm-header">
+          <div class="bm-ratio-bar">
+            <div class="bm-ratio-visual">
+              <div class="bm-ratio-fill" style="width:6%"></div>
+            </div>
+            <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+          </div>
+        </div>
+        <div class="bm-list">
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            红烧肉的正确做法，肥而不腻
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            2026 前端趋势：Signal 成为主流
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            5 个习惯让你早上自然醒
+            <span class="bm-source">抖音</span>
+          </div>
+        </div>
+        <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+      </div>
+
+      <div class="glass-card poster-section">
+        <div class="poster-preview">
+          <div class="p-title">刷会的都是自个儿的</div>
+          <div class="p-time">3:42</div>
+          <div class="p-sub">5月18日 · 周日</div>
+          <div class="p-cats">
+            <span class="p-cat" style="background:rgba(138,43,226,0.25);color:rgba(255,255,255,0.9)">美食 35%</span>
+            <span class="p-cat" style="background:rgba(30,144,255,0.2);color:rgba(255,255,255,0.7)">游戏 28%</span>
+          </div>
+        </div>
+        <button class="poster-btn">生成今日海报</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

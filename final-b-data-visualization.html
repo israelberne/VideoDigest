@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — B版 · 数据可视化风</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0D1117;
+    --bg-card: #161B22;
+    --bg-card-alt: #1C2128;
+    --border: #30363D;
+    --border-bright: #484F58;
+    --accent-blue: #4C78A8;
+    --accent-orange: #F58518;
+    --accent-green: #54A24B;
+    --accent-red: #E45756;
+    --accent-purple: #B279A2;
+    --accent-teal: #72B7B2;
+    --text: #E6EDF3;
+    --text-dim: #8B949E;
+    --text-muted: #6E7681;
+    --grid-line: rgba(48,54,61,0.5);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dashboard {
+    width: 100%;
+    padding: 18px 24px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== 顶部 ===== */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: end;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-title {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: var(--accent-blue);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .hero-title .dim {
+    color: var(--text-muted);
+    font-weight: 300;
+    font-size: 48px;
+  }
+  .hero-title .version-tag {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--accent-orange);
+    border: 1px solid var(--accent-orange);
+    padding: 2px 8px;
+    border-radius: 3px;
+    vertical-align: middle;
+    position: relative;
+    top: -24px;
+  }
+  .hero-meta {
+    text-align: right;
+    padding-bottom: 6px;
+  }
+  .hero-meta .date {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .hero-meta .tagline {
+    font-size: 15px;
+    color: var(--text);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+  .hero-meta .tagline em {
+    color: var(--accent-orange);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* 平台标签行 */
+  .platform-row {
+    display: flex;
+    gap: 0;
+  }
+  .platform-chip {
+    padding: 4px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .platform-chip:first-child { border-radius: 4px 0 0 4px; }
+  .platform-chip:last-child { border-radius: 0 4px 4px 0; }
+  .platform-chip.active {
+    background: var(--accent-blue);
+    color: #fff;
+    border-color: var(--accent-blue);
+    font-weight: 600;
+  }
+  .platform-chip:hover:not(.active) {
+    color: var(--text);
+    border-color: var(--border-bright);
+    background: var(--bg-card);
+  }
+
+  /* ===== 主区域 ===== */
+  .main-area {
+    display: grid;
+    grid-template-columns: 3fr 5fr 3fr;
+    gap: 12px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* Card grid paper background */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(48,54,61,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(48,54,61,0.15) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+    border-radius: 6px;
+  }
+
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== 左栏：时间 + 分类 ===== */
+  .time-hero {
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  /* Scale ticks decoration */
+  .time-hero::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--border-bright) 0px,
+      var(--border-bright) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+    opacity: 0.6;
+  }
+  .time-number {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 0.85;
+    color: var(--accent-blue);
+    letter-spacing: -3px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .time-colon { opacity: 0.3; }
+  .time-unit {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0;
+    vertical-align: baseline;
+  }
+  .time-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 400;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    background: rgba(228,87,86,0.1);
+    border: 1px solid rgba(228,87,86,0.25);
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--accent-red);
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Mini sparkline decoration after time */
+  .time-sparkline {
+    display: block;
+    margin-top: 10px;
+    position: relative;
+  }
+
+  /* 分类：conic-gradient 环形图 */
+  .cat-stack { flex: 1; display: flex; flex-direction: column; position: relative; }
+  .cat-donut-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .cat-donut {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--accent-orange) 0deg 126deg,
+      var(--accent-blue) 126deg 226.8deg,
+      var(--accent-green) 226.8deg 298.8deg,
+      var(--text-muted) 298.8deg 360deg
+    );
+    position: relative;
+    flex-shrink: 0;
+  }
+  .cat-donut::after {
+    content: '';
+    position: absolute;
+    inset: 18px;
+    background: var(--bg-card);
+    border-radius: 50%;
+  }
+  .cat-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    z-index: 1;
+  }
+  .cat-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .cat-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+  .cat-legend-name {
+    flex: 1;
+  }
+  .cat-legend-pct {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .cat-legend-bar {
+    width: 40px;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .cat-legend-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .cat-insight {
+    margin-top: auto;
+    padding: 10px 12px;
+    background: rgba(76,120,168,0.08);
+    border-left: 2px solid var(--accent-blue);
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .cat-insight::before {
+    content: '▶';
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 8px;
+    color: var(--accent-blue);
+  }
+  .cat-insight {
+    padding-left: 24px;
+  }
+  .cat-insight strong {
+    color: var(--accent-orange);
+    font-weight: 600;
+  }
+
+  /* ===== 中栏：热力图 ===== */
+  .heatmap-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .heatmap-header h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 9px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .legend-block {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+  }
+
+  /* Day labels */
+  .heatmap-body {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .heatmap-day-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 18px;
+  }
+  .heatmap-day-label {
+    height: 44px;
+    font-size: 9px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+  }
+
+  /* Month labels */
+  .heatmap-month-labels {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+    padding-left: 0;
+  }
+  .heatmap-month-label {
+    width: 308px;
+    font-size: 9px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 44px);
+    grid-template-rows: repeat(5, 44px);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .h-cell {
+    width: 44px;
+    height: 44px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(48,54,61,0.3);
+    transition: border-color 0.15s;
+    position: relative;
+  }
+  .h-cell:hover {
+    border-color: var(--border-bright);
+  }
+  /* Standard heatmap color scale: blue -> green -> yellow -> red */
+  .h-cell.l0 { background: rgba(255,255,255,0.03); }
+  .h-cell.l1 { background: #1A3A5C; border-color: rgba(76,120,168,0.3); }
+  .h-cell.l2 { background: #2D6A4F; border-color: rgba(84,162,75,0.3); }
+  .h-cell.l3 { background: #9A8C14; border-color: rgba(245,133,24,0.3); }
+  .h-cell.l4 { background: #C46A10; border-color: rgba(228,87,86,0.2); }
+  .h-cell.l5 { background: #C93C37; border-color: rgba(228,87,86,0.4); }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 8px 4px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    position: relative;
+  }
+  .hs-val {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hs-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* 偏好发现 */
+  .pref-section {
+    margin-top: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pref-section .card-tag { margin-bottom: 6px; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex: 1;
+  }
+  .pref-card {
+    padding: 12px 10px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  /* Data annotation corners */
+  .pref-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-top: 2px solid var(--accent-blue);
+    border-left: 2px solid var(--accent-blue);
+    border-radius: 3px 0 0 0;
+  }
+  .pref-card:nth-child(2)::before {
+    border-top-color: var(--accent-orange);
+    border-left-color: var(--accent-orange);
+  }
+  .pref-card:nth-child(3)::before {
+    border-top-color: var(--accent-green);
+    border-left-color: var(--accent-green);
+  }
+  .pref-card .pref-emoji {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .pref-card .pref-type {
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .pref-card:nth-child(2) .pref-type { color: var(--accent-orange); }
+  .pref-card:nth-child(3) .pref-type { color: var(--accent-green); }
+  .pref-card .pref-text {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+  .pref-card .pref-text strong { font-weight: 500; color: var(--accent-orange); }
+
+  /* ===== 右栏：收藏 + 海报 ===== */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 收藏 */
+  .bookmark-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .bm-ratio-visual {
+    flex: 1;
+    height: 4px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: var(--accent-orange);
+    border-radius: 2px;
+  }
+  .bm-ratio-text {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .bm-ratio-text strong {
+    color: var(--accent-orange);
+    font-weight: 600;
+  }
+  .bm-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--text-dim);
+    transition: border-color 0.15s;
+  }
+  .bm-item:hover { border-color: var(--border-bright); }
+  .bm-star { color: var(--accent-orange); font-size: 10px; }
+  .bm-source {
+    margin-left: auto;
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-blue);
+    padding: 1px 6px;
+    background: rgba(76,120,168,0.1);
+    border: 1px solid rgba(76,120,168,0.2);
+    border-radius: 2px;
+  }
+  .bm-comment {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: italic;
+    flex-shrink: 0;
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+
+  /* 海报预览 */
+  .poster-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 180px;
+    background: var(--bg-card-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Grid paper inside poster */
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(76,120,168,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(76,120,168,0.08) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .poster-preview .p-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin-bottom: 2px;
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .poster-preview .p-time {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    position: relative;
+    letter-spacing: -1px;
+  }
+  .poster-preview .p-sub {
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .poster-preview .p-cats {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    position: relative;
+  }
+  .poster-preview .p-cat {
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .poster-btn {
+    padding: 7px 18px;
+    background: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .poster-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(76,120,168,0.3);
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dashboard > * { animation: fadeSlideIn 0.4s ease both; }
+  .main-area { animation-delay: 0.05s; }
+
+  /* Scrollbar styling */
+  .card::-webkit-scrollbar { width: 4px; }
+  .card::-webkit-scrollbar-track { background: transparent; }
+  .card::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .main-area { grid-template-columns: 1fr; }
+    .dashboard { height: auto; overflow-y: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- 顶部 Hero -->
+  <div class="hero-section">
+    <div>
+      <h1 class="hero-title">刷会的<br><span class="dim">都是自个儿的</span><span class="version-tag">v2.0</span></h1>
+    </div>
+    <div class="hero-meta">
+      <div class="date">2026.05.18 · SUN</div>
+      <div class="tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+    </div>
+  </div>
+
+  <!-- 平台 -->
+  <div class="platform-row">
+    <div class="platform-chip active">全部</div>
+    <div class="platform-chip">B站</div>
+    <div class="platform-chip">抖音</div>
+    <div class="platform-chip">快手</div>
+    <div class="platform-chip">小红书</div>
+  </div>
+
+  <!-- 主区域：三栏 -->
+  <div class="main-area">
+
+    <!-- 左栏：时间 + 分类 -->
+    <div class="card">
+      <div class="card-tag">TODAY · METRICS</div>
+      <div class="time-hero">
+        <div class="time-number">3<span class="time-colon">:</span>42 <span class="time-unit">hrs</span></div>
+        <div class="time-label">今日刷视频时长 // daily_screen_time</div>
+        <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+        <!-- Mini sparkline SVG -->
+        <svg class="time-sparkline" width="100%" height="24" viewBox="0 0 160 24" preserveAspectRatio="none">
+          <polyline fill="none" stroke="rgba(76,120,168,0.3)" stroke-width="1" points="0,20 20,18 40,14 60,16 80,10 100,8 120,12 140,6 160,4" />
+          <polyline fill="none" stroke="var(--accent-blue)" stroke-width="1.5" points="0,20 20,18 40,14 60,16 80,10 100,8 120,12 140,6 160,4" stroke-linejoin="round" />
+          <circle cx="160" cy="4" r="2.5" fill="var(--accent-blue)" />
+        </svg>
+      </div>
+      <div class="cat-stack">
+        <div class="cat-donut-row">
+          <div class="cat-donut">
+            <div class="cat-donut-center">4cat</div>
+          </div>
+          <div class="cat-legend">
+            <div class="cat-legend-item">
+              <div class="cat-legend-dot" style="background:var(--accent-orange)"></div>
+              <span class="cat-legend-name">美食</span>
+              <div class="cat-legend-bar"><div class="cat-legend-bar-fill" style="width:35%;background:var(--accent-orange)"></div></div>
+              <span class="cat-legend-pct">35%</span>
+            </div>
+            <div class="cat-legend-item">
+              <div class="cat-legend-dot" style="background:var(--accent-blue)"></div>
+              <span class="cat-legend-name">游戏</span>
+              <div class="cat-legend-bar"><div class="cat-legend-bar-fill" style="width:28%;background:var(--accent-blue)"></div></div>
+              <span class="cat-legend-pct">28%</span>
+            </div>
+            <div class="cat-legend-item">
+              <div class="cat-legend-dot" style="background:var(--accent-green)"></div>
+              <span class="cat-legend-name">科技</span>
+              <div class="cat-legend-bar"><div class="cat-legend-bar-fill" style="width:20%;background:var(--accent-green)"></div></div>
+              <span class="cat-legend-pct">20%</span>
+            </div>
+            <div class="cat-legend-item">
+              <div class="cat-legend-dot" style="background:var(--text-muted)"></div>
+              <span class="cat-legend-name">其他</span>
+              <div class="cat-legend-bar"><div class="cat-legend-bar-fill" style="width:17%;background:var(--text-muted)"></div></div>
+              <span class="cat-legend-pct">17%</span>
+            </div>
+          </div>
+        </div>
+        <div class="cat-insight">
+          你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+        </div>
+      </div>
+    </div>
+
+    <!-- 中栏：热力图 + 偏好 -->
+    <div class="card heatmap-wrap">
+      <div class="card-tag">HEATMAP · 30D</div>
+      <div class="heatmap-header">
+        <h3>30 天热力图</h3>
+        <div class="heatmap-legend-row">
+          <span>Less</span>
+          <div class="legend-block" style="background:rgba(255,255,255,0.03);border:1px solid var(--border)"></div>
+          <div class="legend-block" style="background:#1A3A5C"></div>
+          <div class="legend-block" style="background:#2D6A4F"></div>
+          <div class="legend-block" style="background:#9A8C14"></div>
+          <div class="legend-block" style="background:#C46A10"></div>
+          <div class="legend-block" style="background:#C93C37"></div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="heatmap-body">
+        <div class="heatmap-day-labels">
+          <div class="heatmap-day-label">Mon</div>
+          <div class="heatmap-day-label">Tue</div>
+          <div class="heatmap-day-label">Wed</div>
+          <div class="heatmap-day-label">Thu</div>
+          <div class="heatmap-day-label">Fri</div>
+        </div>
+        <div>
+          <div class="heatmap-month-labels">
+            <span class="heatmap-month-label">4/19 — 5/18</span>
+          </div>
+          <div class="heatmap-grid">
+            <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+            <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+            <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+            <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+            <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+            <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+            <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+            <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+            <div class="h-cell l2"></div><div class="h-cell l0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="heat-stats-row">
+        <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">AVG / DAY</div></div>
+        <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">PEAK</div></div>
+        <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">ACTIVE DAYS</div></div>
+        <div class="hs-item"><div class="hs-val">SAT</div><div class="hs-label">TOP DAY</div></div>
+      </div>
+
+      <!-- 偏好发现 -->
+      <div class="pref-section">
+        <div class="card-tag">DISCOVERY · INSIGHTS</div>
+        <div class="pref-grid">
+          <div class="pref-card">
+            <div class="pref-emoji">🫏</div>
+            <div class="pref-type">NEW_INTEREST</div>
+            <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🍳</div>
+            <div class="pref-type">TREND</div>
+            <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🌙</div>
+            <div class="pref-type">PATTERN</div>
+            <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：收藏 + 海报 -->
+    <div class="right-col">
+      <div class="card bookmark-section">
+        <div class="card-tag">BOOKMARKS · SAVED</div>
+        <div class="bm-header">
+          <div class="bm-ratio-bar">
+            <div class="bm-ratio-visual">
+              <div class="bm-ratio-fill" style="width:6%"></div>
+            </div>
+            <div class="bm-ratio-text"><strong>3</strong> / 47 useful</div>
+          </div>
+        </div>
+        <div class="bm-list">
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            红烧肉的正确做法，肥而不腻
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            2026 前端趋势：Signal 成为主流
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            5 个习惯让你早上自然醒
+            <span class="bm-source">抖音</span>
+          </div>
+        </div>
+        <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+      </div>
+
+      <div class="card poster-section">
+        <div class="poster-preview">
+          <div class="p-title">DIGEST</div>
+          <div class="p-time">3:42</div>
+          <div class="p-sub">5月18日 · 周日</div>
+          <div class="p-cats">
+            <span class="p-cat" style="background:rgba(245,133,24,0.15);color:var(--accent-orange)">美食 35%</span>
+            <span class="p-cat" style="background:rgba(76,120,168,0.15);color:var(--accent-blue)">游戏 28%</span>
+          </div>
+        </div>
+        <button class="poster-btn">⬇ 生成今日海报</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

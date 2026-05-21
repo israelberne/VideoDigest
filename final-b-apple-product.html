@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — Apple Product Page Style</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #FBFBFD;
+    --bg-card: #F5F5F7;
+    --bg-card-hover: #EFEFF2;
+    --text: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --text-tertiary: #86868B;
+    --accent: #0071E3;
+    --accent-hover: #0077ED;
+    --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-rainbow: linear-gradient(135deg, #5AC8FA, #007AFF, #5856D6, #AF52DE, #FF2D55);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.08);
+    --radius: 20px;
+    --radius-pill: 100px;
+    --font: -apple-system, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'SF Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    text-align: center;
+    padding: 72px 40px 48px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .hero-overline {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .hero h1 .dim {
+    color: var(--text-tertiary);
+    font-weight: 400;
+  }
+  .hero-sub {
+    font-size: 21px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .hero-sub em {
+    font-style: normal;
+    font-weight: 600;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ===== Platform Pills ===== */
+  .platform-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 40px 40px;
+  }
+  .platform-chip {
+    padding: 8px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    outline: none;
+  }
+  .platform-chip:hover {
+    background: #E8E8ED;
+    color: var(--text);
+  }
+  .platform-chip.active {
+    background: var(--text);
+    color: #fff;
+  }
+
+  /* ===== Time Hero - Apple Big Number ===== */
+  .time-section {
+    text-align: center;
+    padding: 56px 40px 64px;
+  }
+  .time-number {
+    font-size: 128px;
+    font-weight: 700;
+    letter-spacing: -6px;
+    line-height: 1;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .time-colon { opacity: 0.5; }
+  .time-label {
+    font-size: 17px;
+    color: var(--text-secondary);
+    margin-top: 12px;
+    font-weight: 400;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 8px 18px;
+    background: rgba(255, 59, 48, 0.08);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    color: #FF3B30;
+    font-weight: 500;
+  }
+
+  /* ===== Section Titles ===== */
+  .section-title {
+    text-align: center;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .section-subtitle {
+    text-align: center;
+    font-size: 17px;
+    color: var(--text-secondary);
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  /* ===== Category Section ===== */
+  .category-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 72px;
+  }
+  .cat-stack-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .cat-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .cat-legend-pct {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .cat-insight {
+    padding: 20px 24px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .cat-insight strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ===== Heatmap Section ===== */
+  .heatmap-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 72px;
+  }
+  .heatmap-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .heatmap-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+  .legend-block {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .h-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: #EDEDF0;
+  }
+  .h-cell.l1 { background: #5AC8FA; opacity: 0.35; }
+  .h-cell.l2 { background: #34C759; opacity: 0.50; }
+  .h-cell.l3 { background: #FFD60A; opacity: 0.65; }
+  .h-cell.l4 { background: #FF9500; opacity: 0.75; }
+  .h-cell.l5 { background: #FF3B30; opacity: 0.85; }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 20px 8px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .hs-val {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .hs-label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===== Discovery Section ===== */
+  .discovery-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 72px;
+  }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .pref-card {
+    padding: 28px 24px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pref-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .pref-emoji {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+  .pref-type {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .pref-text {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .pref-text strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ===== Bookmarks Section ===== */
+  .bookmark-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 72px;
+  }
+  .bm-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .bm-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bm-ratio-visual {
+    width: 160px;
+    height: 6px;
+    background: #E0E0E5;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: var(--gradient);
+    border-radius: 3px;
+  }
+  .bm-ratio-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .bm-ratio-text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .bm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #fff;
+    border-radius: 14px;
+    font-size: 15px;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease;
+  }
+  .bm-item:hover {
+    transform: scale(1.01);
+  }
+  .bm-star {
+    color: #FFD60A;
+    font-size: 16px;
+  }
+  .bm-source {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 4px 10px;
+    background: rgba(0,113,227,0.08);
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.3px;
+  }
+  .bm-comment {
+    font-size: 14px;
+    color: var(--text-tertiary);
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* ===== Poster Section ===== */
+  .poster-section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 96px;
+    text-align: center;
+  }
+  .poster-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 48px 36px 36px;
+    box-shadow: var(--shadow-md);
+    display: inline-block;
+    width: 100%;
+    max-width: 360px;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(160deg, #1a1a2e 0%, #0d0d14 100%);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -30%;
+    width: 160%;
+    height: 160%;
+    background: radial-gradient(circle at 35% 25%, rgba(0,113,227,0.15), transparent 55%);
+  }
+  .p-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+    position: relative;
+    opacity: 0.7;
+  }
+  .p-time {
+    font-size: 52px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -2px;
+    position: relative;
+  }
+  .p-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+    position: relative;
+  }
+  .p-cats {
+    display: flex;
+    gap: 6px;
+    margin-top: 16px;
+    position: relative;
+  }
+  .p-cat {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .poster-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: var(--gradient);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    letter-spacing: 0.2px;
+  }
+  .poster-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 8px 24px rgba(102,126,234,0.35);
+  }
+  .poster-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 24px 40px 40px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    border-top: 1px solid #E8E8ED;
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate {
+    animation: fadeInUp 0.6s ease both;
+  }
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.1s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.2s; }
+  .delay-5 { animation-delay: 0.25s; }
+  .delay-6 { animation-delay: 0.3s; }
+  .delay-7 { animation-delay: 0.35s; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 36px; letter-spacing: -1px; }
+    .hero-sub { font-size: 17px; }
+    .time-number { font-size: 80px; letter-spacing: -3px; }
+    .section-title { font-size: 28px; }
+    .cat-legend { grid-template-columns: 1fr 1fr; }
+    .pref-grid { grid-template-columns: 1fr; }
+    .heatmap-grid { grid-template-columns: repeat(7, 1fr); }
+    .heat-stats-row { grid-template-columns: repeat(2, 1fr); }
+    .hero, .time-section, .category-section, .heatmap-section,
+    .discovery-section, .bookmark-section, .poster-section { padding-left: 20px; padding-right: 20px; }
+    .heatmap-card, .bm-card { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero animate">
+  <div class="hero-overline">VideoDigest</div>
+  <h1>刷会的<br><span class="dim">都是自个儿的</span></h1>
+  <div class="hero-sub">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+</div>
+
+<!-- 平台 -->
+<div class="platform-row animate delay-1">
+  <div class="platform-chip active">全部</div>
+  <div class="platform-chip">B站</div>
+  <div class="platform-chip">抖音</div>
+  <div class="platform-chip">快手</div>
+  <div class="platform-chip">小红书</div>
+</div>
+
+<!-- 今日时长 - Apple 超大数字 -->
+<div class="time-section animate delay-2">
+  <div class="time-number">3<span class="time-colon">:</span>42</div>
+  <div class="time-label">今日刷视频时长</div>
+  <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+</div>
+
+<!-- 内容分类 -->
+<div class="category-section animate delay-3">
+  <div class="section-title">你最爱的还是吃</div>
+  <div class="section-subtitle">美食占 35%，连刷 12 个做饭视频，是不是该下厨了？</div>
+  <div class="cat-stack-bar">
+    <div class="cat-segment" style="width:35%;background:var(--accent)"></div>
+    <div class="cat-segment" style="width:28%;background:#5856D6"></div>
+    <div class="cat-segment" style="width:20%;background:#34C759"></div>
+    <div class="cat-segment" style="width:17%;background:#C7C7CC"></div>
+  </div>
+  <div class="cat-legend">
+    <div class="cat-legend-item">
+      <div class="cat-legend-dot" style="background:var(--accent)"></div>
+      美食 <span class="cat-legend-pct">35%</span>
+    </div>
+    <div class="cat-legend-item">
+      <div class="cat-legend-dot" style="background:#5856D6"></div>
+      游戏 <span class="cat-legend-pct">28%</span>
+    </div>
+    <div class="cat-legend-item">
+      <div class="cat-legend-dot" style="background:#34C759"></div>
+      科技 <span class="cat-legend-pct">20%</span>
+    </div>
+    <div class="cat-legend-item">
+      <div class="cat-legend-dot" style="background:#C7C7CC"></div>
+      其他 <span class="cat-legend-pct">17%</span>
+    </div>
+  </div>
+  <div class="cat-insight">
+    你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+  </div>
+</div>
+
+<!-- 热力图 -->
+<div class="heatmap-section animate delay-4">
+  <div class="section-title">30 天热力图</div>
+  <div class="section-subtitle">看看你最近都在什么时候刷</div>
+  <div class="heatmap-card">
+    <div class="heatmap-header">
+      <h3>2026.05.18 · SUN</h3>
+      <div class="heatmap-legend-row">
+        <span>少</span>
+        <div class="legend-block" style="background:#5AC8FA;opacity:0.35"></div>
+        <div class="legend-block" style="background:#34C759;opacity:0.50"></div>
+        <div class="legend-block" style="background:#FFD60A;opacity:0.65"></div>
+        <div class="legend-block" style="background:#FF9500;opacity:0.75"></div>
+        <div class="legend-block" style="background:#FF3B30;opacity:0.85"></div>
+        <span>多</span>
+      </div>
+    </div>
+    <div class="heatmap-grid">
+      <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+      <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+      <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+      <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+      <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+      <div class="h-cell l2"></div><div class="h-cell"></div>
+    </div>
+    <div class="heat-stats-row">
+      <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+      <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+      <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+      <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 偏好发现 -->
+<div class="discovery-section animate delay-5">
+  <div class="section-title">偏好发现</div>
+  <div class="section-subtitle">你的刷视频习惯，比你更了解你</div>
+  <div class="pref-grid">
+    <div class="pref-card">
+      <div class="pref-emoji">🫏</div>
+      <div class="pref-type">新兴趣</div>
+      <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+    </div>
+    <div class="pref-card">
+      <div class="pref-emoji">🍳</div>
+      <div class="pref-type">趋势</div>
+      <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+    </div>
+    <div class="pref-card">
+      <div class="pref-emoji">🌙</div>
+      <div class="pref-type">规律</div>
+      <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+    </div>
+  </div>
+</div>
+
+<!-- 收藏 -->
+<div class="bookmark-section animate delay-6">
+  <div class="section-title">收藏标记</div>
+  <div class="section-subtitle">看了 47 个视频，只标记了 3 个有用的</div>
+  <div class="bm-card">
+    <div class="bm-header">
+      <h3>标记为有用</h3>
+      <div class="bm-ratio-bar">
+        <div class="bm-ratio-visual">
+          <div class="bm-ratio-fill" style="width:6%"></div>
+        </div>
+        <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+      </div>
+    </div>
+    <div class="bm-list">
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        红烧肉的正确做法，肥而不腻
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        2026 前端趋势：Signal 成为主流
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        5 个习惯让你早上自然醒
+        <span class="bm-source">抖音</span>
+      </div>
+    </div>
+    <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+  </div>
+</div>
+
+<!-- 海报 -->
+<div class="poster-section animate delay-7">
+  <div class="poster-card">
+    <div class="poster-preview">
+      <div class="p-title">刷会的都是自个儿的</div>
+      <div class="p-time">3:42</div>
+      <div class="p-sub">5月18日 · 周日</div>
+      <div class="p-cats">
+        <span class="p-cat" style="background:rgba(0,113,227,0.2);color:#5AC8FA">美食 35%</span>
+        <span class="p-cat" style="background:rgba(88,86,214,0.2);color:#AEAED0">游戏 28%</span>
+      </div>
+    </div>
+    <button class="poster-btn">生成今日海报</button>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">VideoDigest · 刷会的都是自个儿的</div>
+
+</body>
+</html>

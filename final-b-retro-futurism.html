@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — Retro-Futurism</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=VT323&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0A0A12;
+    --bg-card: #0D0D1A;
+    --bg-card-inner: #111122;
+    --neon-cyan: #00FFCC;
+    --neon-pink: #FF00FF;
+    --amber: #FFB000;
+    --amber-dim: #CC8800;
+    --phosphor: #33FF99;
+    --phosphor-dim: #1A9960;
+    --text: #E0E0F0;
+    --text-dim: #8888AA;
+    --text-muted: #555577;
+    --scanline: rgba(0,0,0,0.12);
+    --glow-cyan: 0 0 6px #00FFCC88, 0 0 20px #00FFCC44, 0 0 40px #00FFCC22;
+    --glow-amber: 0 0 6px #FFB00088, 0 0 20px #FFB00044, 0 0 40px #FFB00022;
+    --glow-pink: 0 0 6px #FF00FF88, 0 0 20px #FF00FF44, 0 0 40px #FF00FF22;
+    --glow-phosphor: 0 0 6px #33FF9988, 0 0 20px #33FF9944, 0 0 40px #33FF9922;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'VT323', 'Noto Sans SC', monospace;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ===== 扫描线全局叠加 ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      var(--scanline) 2px,
+      var(--scanline) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ===== 星空背景 ===== */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 10% 15%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 25% 8%, #ffffff33, transparent),
+      radial-gradient(1.5px 1.5px at 40% 22%, #ffffff55, transparent),
+      radial-gradient(1px 1px at 55% 5%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 70% 18%, #ffffff33, transparent),
+      radial-gradient(1.5px 1.5px at 85% 12%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 15% 75%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 30% 88%, #ffffff33, transparent),
+      radial-gradient(1.5px 1.5px at 50% 92%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 65% 80%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 80% 95%, #ffffff33, transparent),
+      radial-gradient(1px 1px at 92% 70%, #ffffff22, transparent),
+      radial-gradient(1.5px 1.5px at 5% 50%, #ffffff33, transparent),
+      radial-gradient(1px 1px at 35% 45%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 60% 55%, #ffffff33, transparent),
+      radial-gradient(1.5px 1.5px at 78% 40%, #ffffff44, transparent),
+      radial-gradient(1px 1px at 95% 55%, #ffffff22, transparent),
+      radial-gradient(1px 1px at 20% 35%, #33FF9911, transparent),
+      radial-gradient(1px 1px at 75% 65%, #00FFCC11, transparent),
+      radial-gradient(2px 2px at 88% 30%, #FF00FF11, transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 网格效果 */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(rgba(0,255,204,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,204,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dashboard {
+    width: 100%;
+    padding: 16px 24px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== CRT 显示器容器 ===== */
+  .crt-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .crt-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* ===== 顶部 Hero ===== */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0,255,204,0.15);
+    position: relative;
+  }
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0.6;
+  }
+  .hero-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 36px;
+    line-height: 1.4;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    letter-spacing: 2px;
+  }
+  .hero-title .dim {
+    color: var(--text-muted);
+    text-shadow: none;
+  }
+  .hero-meta {
+    text-align: right;
+    padding-bottom: 8px;
+  }
+  .hero-meta .date {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    text-shadow: var(--glow-amber);
+  }
+  .hero-meta .tagline {
+    font-family: 'VT323', 'Noto Sans SC', monospace;
+    font-size: 20px;
+    color: var(--text);
+    margin-top: 8px;
+  }
+  .hero-meta .tagline em {
+    color: var(--neon-cyan);
+    font-style: normal;
+    text-shadow: var(--glow-cyan);
+  }
+
+  /* ===== 平台标签行 ===== */
+  .platform-row {
+    display: flex;
+    gap: 2px;
+  }
+  .platform-chip {
+    padding: 5px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border: 1px solid rgba(0,255,204,0.12);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: rgba(0,255,204,0.02);
+  }
+  .platform-chip:first-child { border-radius: 4px 0 0 4px; }
+  .platform-chip:last-child { border-radius: 0 4px 4px 0; }
+  .platform-chip.active {
+    background: rgba(0,255,204,0.15);
+    color: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+  }
+  .platform-chip.active::before {
+    content: '> ';
+  }
+  .platform-chip:hover:not(.active) {
+    color: var(--text-dim);
+    border-color: rgba(0,255,204,0.3);
+    background: rgba(0,255,204,0.05);
+  }
+
+  /* ===== 主区域：三栏 ===== */
+  .main-area {
+    display: grid;
+    grid-template-columns: 3fr 5fr 3fr;
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid rgba(0,255,204,0.1);
+    border-radius: 8px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* 卡片扫描线 */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.06) 3px,
+      rgba(0,0,0,0.06) 6px
+    );
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 1;
+  }
+  /* 卡片顶部发光线 */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    opacity: 0.5;
+    z-index: 2;
+  }
+
+  .card-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 0 4px #FFB00066;
+  }
+  .card-tag::before {
+    content: '// ';
+    color: var(--text-muted);
+    text-shadow: none;
+  }
+
+  /* ===== 左栏：时间 + 分类 ===== */
+  .time-hero {
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .time-number {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--amber);
+    text-shadow: var(--glow-amber);
+    letter-spacing: 4px;
+  }
+  .time-colon {
+    opacity: 0.5;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0.2; }
+  }
+  .time-label {
+    font-size: 16px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 4px 10px;
+    background: rgba(255,0,255,0.08);
+    border: 1px solid rgba(255,0,255,0.25);
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 6px #FF00FF66;
+    position: relative;
+    z-index: 2;
+  }
+  .time-delta::before {
+    content: '!';
+    margin-right: 4px;
+  }
+
+  .cat-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+  .cat-stack-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,255,204,0.08);
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    flex-shrink: 0;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .cat-legend-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  }
+  .cat-legend-pct {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .cat-insight {
+    margin-top: auto;
+    padding: 10px 12px;
+    background: rgba(255,176,0,0.06);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .cat-insight strong {
+    color: var(--amber);
+    text-shadow: 0 0 6px #FFB00066;
+    font-weight: 400;
+  }
+
+  /* ===== 中栏：热力图 ===== */
+  .heatmap-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .heatmap-header h3 {
+    font-family: 'VT323', 'Noto Sans SC', monospace;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--phosphor);
+    text-shadow: var(--glow-phosphor);
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .legend-block {
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 50px);
+    grid-template-rows: repeat(5, 50px);
+    gap: 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .h-cell {
+    width: 50px;
+    height: 50px;
+    border-radius: 2px;
+    background: rgba(51,255,153,0.04);
+    border: 1px solid rgba(51,255,153,0.06);
+  }
+  .h-cell.l1 {
+    background: rgba(51,255,153,0.12);
+    border-color: rgba(51,255,153,0.15);
+    box-shadow: inset 0 0 8px rgba(51,255,153,0.1);
+  }
+  .h-cell.l2 {
+    background: rgba(51,255,153,0.22);
+    border-color: rgba(51,255,153,0.2);
+    box-shadow: inset 0 0 8px rgba(51,255,153,0.15);
+  }
+  .h-cell.l3 {
+    background: rgba(51,255,153,0.35);
+    border-color: rgba(51,255,153,0.3);
+    box-shadow: inset 0 0 10px rgba(51,255,153,0.2), 0 0 6px rgba(51,255,153,0.1);
+  }
+  .h-cell.l4 {
+    background: rgba(51,255,153,0.55);
+    border-color: rgba(51,255,153,0.4);
+    box-shadow: inset 0 0 12px rgba(51,255,153,0.25), 0 0 10px rgba(51,255,153,0.15);
+  }
+  .h-cell.l5 {
+    background: rgba(51,255,153,0.8);
+    border-color: rgba(51,255,153,0.6);
+    box-shadow: inset 0 0 14px rgba(51,255,153,0.3), 0 0 15px rgba(51,255,153,0.25), 0 0 30px rgba(51,255,153,0.1);
+  }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: rgba(51,255,153,0.04);
+    border: 1px solid rgba(51,255,153,0.1);
+    border-radius: 4px;
+  }
+  .hs-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--phosphor);
+    text-shadow: var(--glow-phosphor);
+  }
+  .hs-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 偏好发现 */
+  .pref-section {
+    margin-top: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pref-section .card-tag { margin-bottom: 8px; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1;
+  }
+  .pref-card {
+    padding: 14px 12px;
+    background: rgba(0,255,204,0.03);
+    border: 1px solid rgba(0,255,204,0.1);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .pref-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+  .pref-card:nth-child(1)::before { background: linear-gradient(90deg, var(--neon-cyan), transparent); }
+  .pref-card:nth-child(2)::before { background: linear-gradient(90deg, var(--neon-pink), transparent); }
+  .pref-card:nth-child(3)::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .pref-card .pref-emoji {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .pref-card .pref-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-cyan);
+    margin-bottom: 4px;
+    text-shadow: 0 0 4px #00FFCC44;
+  }
+  .pref-card:nth-child(2) .pref-type { color: var(--neon-pink); text-shadow: 0 0 4px #FF00FF44; }
+  .pref-card:nth-child(3) .pref-type { color: var(--amber); text-shadow: 0 0 4px #FFB00044; }
+  .pref-card .pref-text {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+  .pref-card .pref-text strong {
+    font-weight: 400;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 6px #00FFCC44;
+  }
+  .pref-card:nth-child(2) .pref-text strong { color: var(--neon-pink); text-shadow: 0 0 6px #FF00FF44; }
+  .pref-card:nth-child(3) .pref-text strong { color: var(--amber); text-shadow: 0 0 6px #FFB00044; }
+
+  /* ===== 右栏 ===== */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 收藏 */
+  .bookmark-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bm-ratio-visual {
+    width: 140px;
+    height: 4px;
+    background: rgba(255,0,255,0.08);
+    border: 1px solid rgba(255,0,255,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: var(--neon-pink);
+    box-shadow: 0 0 8px #FF00FF88;
+    border-radius: 2px;
+  }
+  .bm-ratio-text {
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .bm-ratio-text strong {
+    color: var(--neon-pink);
+    text-shadow: 0 0 6px #FF00FF66;
+    font-weight: 400;
+  }
+  .bm-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(255,0,255,0.03);
+    border: 1px solid rgba(255,0,255,0.06);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+  .bm-item:hover {
+    background: rgba(255,0,255,0.06);
+    border-color: rgba(255,0,255,0.15);
+  }
+  .bm-star {
+    color: var(--neon-pink);
+    font-size: 12px;
+    text-shadow: 0 0 6px #FF00FF88;
+  }
+  .bm-source {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--neon-cyan);
+    padding: 2px 6px;
+    background: rgba(0,255,204,0.06);
+    border: 1px solid rgba(0,255,204,0.12);
+    border-radius: 2px;
+  }
+  .bm-source::before { content: '> '; }
+  .bm-comment {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: italic;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 海报预览 */
+  .poster-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 200px;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(0,255,204,0.06), transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(255,0,255,0.04), transparent 50%),
+      linear-gradient(180deg, #0D0D1A 0%, #0A0A12 100%);
+    border: 1px solid rgba(0,255,204,0.2);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.08) 3px,
+      rgba(0,0,0,0.08) 6px
+    );
+    pointer-events: none;
+  }
+  .poster-preview .p-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .poster-preview .p-time {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 28px;
+    color: var(--amber);
+    text-shadow: var(--glow-amber);
+    position: relative;
+    z-index: 1;
+  }
+  .poster-preview .p-sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    position: relative;
+    z-index: 1;
+  }
+  .poster-preview .p-cats {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .poster-preview .p-cat {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-weight: 700;
+  }
+  .poster-btn {
+    padding: 8px 20px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.1) 0px,
+        rgba(0,0,0,0.1) 2px,
+        transparent 2px,
+        transparent 4px
+      ),
+      linear-gradient(180deg, var(--neon-cyan), #00CC99);
+    color: #000;
+    border: 1px solid var(--neon-cyan);
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 10px #00FFCC44;
+    position: relative;
+    z-index: 2;
+  }
+  .poster-btn:hover {
+    box-shadow: 0 0 20px #00FFCC66, 0 0 40px #00FFCC33;
+    transform: translateY(-1px);
+  }
+
+  /* ===== 动画 ===== */
+  @keyframes crtOn {
+    0% { opacity: 0; transform: scaleY(0.01); }
+    40% { opacity: 1; transform: scaleY(0.01); }
+    60% { transform: scaleY(1.05); }
+    80% { transform: scaleY(0.98); }
+    100% { transform: scaleY(1); }
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scanPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.8; }
+  }
+  .dashboard {
+    animation: crtOn 0.6s ease both;
+  }
+  .dashboard > * {
+    animation: fadeSlideIn 0.5s ease both;
+  }
+  .main-area { animation-delay: 0.1s; }
+
+  .card {
+    animation: fadeSlideIn 0.5s ease both;
+    animation-delay: 0.15s;
+  }
+
+  /* ===== 闪烁光标效果 ===== */
+  @keyframes cursorBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .cursor-blink::after {
+    content: '_';
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    animation: cursorBlink 1s step-end infinite;
+    margin-left: 2px;
+  }
+
+  /* ===== 滚动条 CRT 风格 ===== */
+  .card::-webkit-scrollbar {
+    width: 4px;
+  }
+  .card::-webkit-scrollbar-track {
+    background: rgba(0,255,204,0.03);
+  }
+  .card::-webkit-scrollbar-thumb {
+    background: rgba(0,255,204,0.2);
+    border-radius: 2px;
+  }
+  .card::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,255,204,0.35);
+  }
+
+  @media (max-width: 900px) {
+    .main-area { grid-template-columns: 1fr; }
+    .dashboard { height: auto; overflow-y: auto; }
+    .hero-title { font-size: 24px; }
+    .time-number { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="dashboard">
+
+  <!-- 顶部 Hero -->
+  <div class="hero-section">
+    <div>
+      <h1 class="hero-title">刷会的<br><span class="dim">都是自个儿的</span></h1>
+    </div>
+    <div class="hero-meta">
+      <div class="date">2026.05.18 // SUN</div>
+      <div class="tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+    </div>
+  </div>
+
+  <!-- 平台 -->
+  <div class="platform-row">
+    <div class="platform-chip active">全部</div>
+    <div class="platform-chip">B站</div>
+    <div class="platform-chip">抖音</div>
+    <div class="platform-chip">快手</div>
+    <div class="platform-chip">小红书</div>
+  </div>
+
+  <!-- 主区域：三栏 -->
+  <div class="main-area">
+
+    <!-- 左栏：时间 + 分类 -->
+    <div class="card">
+      <div class="card-tag">TODAY</div>
+      <div class="time-hero">
+        <div class="time-number">3<span class="time-colon">:</span>42</div>
+        <div class="time-label">今日刷视频时长</div>
+        <div class="time-delta">28% 比昨天多，昨天没刷够？</div>
+      </div>
+      <div class="cat-stack">
+        <div class="cat-stack-bar">
+          <div class="cat-segment" style="width:35%;background:var(--amber)"></div>
+          <div class="cat-segment" style="width:28%;background:var(--neon-cyan)"></div>
+          <div class="cat-segment" style="width:20%;background:var(--neon-pink)"></div>
+          <div class="cat-segment" style="width:17%;background:var(--text-muted)"></div>
+        </div>
+        <div class="cat-legend">
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:var(--amber)"></div>
+            美食 <span class="cat-legend-pct">35%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:var(--neon-cyan)"></div>
+            游戏 <span class="cat-legend-pct">28%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:var(--neon-pink)"></div>
+            科技 <span class="cat-legend-pct">20%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:var(--text-muted)"></div>
+            其他 <span class="cat-legend-pct">17%</span>
+          </div>
+        </div>
+        <div class="cat-insight">
+          你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+        </div>
+      </div>
+    </div>
+
+    <!-- 中栏：热力图 + 偏好 -->
+    <div class="card heatmap-wrap">
+      <div class="card-tag">HEATMAP</div>
+      <div class="heatmap-header">
+        <h3>30 天热力图</h3>
+        <div class="heatmap-legend-row">
+          <span>少</span>
+          <div class="legend-block" style="background:rgba(51,255,153,0.12)"></div>
+          <div class="legend-block" style="background:rgba(51,255,153,0.22)"></div>
+          <div class="legend-block" style="background:rgba(51,255,153,0.35)"></div>
+          <div class="legend-block" style="background:rgba(51,255,153,0.55)"></div>
+          <div class="legend-block" style="background:rgba(51,255,153,0.8)"></div>
+          <span>多</span>
+        </div>
+      </div>
+      <div class="heatmap-grid">
+        <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+        <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+        <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+        <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+        <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+        <div class="h-cell l2"></div><div class="h-cell"></div>
+      </div>
+      <div class="heat-stats-row">
+        <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+        <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+        <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+        <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+      </div>
+
+      <!-- 偏好发现 -->
+      <div class="pref-section">
+        <div class="card-tag">DISCOVERY</div>
+        <div class="pref-grid">
+          <div class="pref-card">
+            <div class="pref-emoji">🫏</div>
+            <div class="pref-type">新兴趣</div>
+            <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🍳</div>
+            <div class="pref-type">趋势</div>
+            <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🌙</div>
+            <div class="pref-type">规律</div>
+            <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：收藏 + 海报 -->
+    <div class="right-col">
+      <div class="card bookmark-section">
+        <div class="card-tag">BOOKMARKS</div>
+        <div class="bm-header">
+          <div class="bm-ratio-bar">
+            <div class="bm-ratio-visual">
+              <div class="bm-ratio-fill" style="width:6%"></div>
+            </div>
+            <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+          </div>
+        </div>
+        <div class="bm-list">
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            红烧肉的正确做法，肥而不腻
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            2026 前端趋势：Signal 成为主流
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            5 个习惯让你早上自然醒
+            <span class="bm-source">抖音</span>
+          </div>
+        </div>
+        <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+      </div>
+
+      <div class="card poster-section">
+        <div class="poster-preview">
+          <div class="p-title">刷会的都是自个儿的</div>
+          <div class="p-time">3:42</div>
+          <div class="p-sub">5月18日 · 周日</div>
+          <div class="p-cats">
+            <span class="p-cat" style="background:rgba(255,176,0,0.15);color:var(--amber);border:1px solid rgba(255,176,0,0.3)">美食 35%</span>
+            <span class="p-cat" style="background:rgba(0,255,204,0.1);color:var(--neon-cyan);border:1px solid rgba(0,255,204,0.2)">游戏 28%</span>
+          </div>
+        </div>
+        <button class="poster-btn">生成今日海报</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

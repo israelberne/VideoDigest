@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — Bento Grid</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --card-hover: #FAFAFA;
+    --accent-start: #6366F1;
+    --accent-end: #8B5CF6;
+    --accent: #6366F1;
+    --accent-soft: #A78BFA;
+    --accent-bg: rgba(99,102,241,0.08);
+    --accent-bg-strong: rgba(99,102,241,0.14);
+    --text: #1D1D1F;
+    --text-dim: #86868B;
+    --text-muted: #AEAEB2;
+    --border: rgba(0,0,0,0.06);
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --radius-xs: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 16px;
+  }
+
+  /* ===== Bento Card Base ===== */
+  .bento {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    overflow: hidden;
+  }
+  .bento:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* ===== Hero Card — spans 3 cols ===== */
+  .bento-hero {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    padding: 36px 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    border: none;
+    color: #fff;
+  }
+  .bento-hero:hover { transform: none; box-shadow: var(--shadow-lg); }
+  .bento-hero .hero-title {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+  }
+  .bento-hero .hero-title .dim {
+    font-weight: 300;
+    opacity: 0.7;
+  }
+  .bento-hero .hero-meta {
+    text-align: right;
+  }
+  .bento-hero .date {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    opacity: 0.6;
+  }
+  .bento-hero .tagline {
+    font-size: 15px;
+    margin-top: 8px;
+    font-weight: 300;
+    opacity: 0.9;
+  }
+  .bento-hero .tagline em {
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* ===== Platform Card — 1 col ===== */
+  .bento-platform {
+    grid-column: 4;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 24px;
+  }
+  .bento-platform .card-label { margin-bottom: 8px; }
+  .platform-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .platform-pill {
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 100px;
+    background: var(--bg);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+  }
+  .platform-pill.active {
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    color: #fff;
+    font-weight: 600;
+  }
+  .platform-pill:hover:not(.active) {
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  /* ===== Time Card — 1 col ===== */
+  .bento-time {
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+    text-align: center;
+    padding: 32px 24px;
+  }
+  .time-number {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -3px;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .time-colon { opacity: 0.35; }
+  .time-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 5px 12px;
+    background: rgba(255,159,127,0.1);
+    border-radius: 100px;
+    font-size: 11px;
+    color: #E8654A;
+    font-weight: 500;
+  }
+
+  /* ===== Category Card — 1 col ===== */
+  .bento-category {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .cat-stack-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: var(--bg);
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .cat-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .cat-legend-pct {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .cat-insight {
+    margin-top: auto;
+    padding: 12px 14px;
+    background: var(--accent-bg);
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .cat-insight strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ===== Heatmap Card — 2 cols ===== */
+  .bento-heatmap {
+    grid-column: 3 / 5;
+    grid-row: 2;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .heatmap-header h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .legend-block {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 5px;
+    aspect-ratio: 7 / 5;
+  }
+  .h-cell {
+    border-radius: 6px;
+    background: var(--bg);
+    transition: transform 0.15s ease;
+  }
+  .h-cell:hover { transform: scale(1.15); }
+  .h-cell.l1 { background: rgba(99,102,241,0.12); }
+  .h-cell.l2 { background: rgba(99,102,241,0.22); }
+  .h-cell.l3 { background: rgba(99,102,241,0.36); }
+  .h-cell.l4 { background: rgba(99,102,241,0.55); }
+  .h-cell.l5 { background: rgba(99,102,241,0.80); }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: var(--bg);
+    border-radius: var(--radius-xs);
+  }
+  .hs-val {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .hs-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ===== Discovery Card — 2 cols ===== */
+  .bento-discovery {
+    grid-column: 1 / 3;
+    grid-row: 3;
+  }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+  }
+  .pref-card {
+    padding: 16px 14px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.15s;
+  }
+  .pref-card:hover { background: var(--accent-bg); }
+  .pref-card .pref-emoji {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+  .pref-card .pref-type {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+  .pref-card .pref-text {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .pref-card .pref-text strong {
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ===== Bookmarks Card — 1 col ===== */
+  .bento-bookmarks {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bm-ratio-visual {
+    width: 100%;
+    height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    border-radius: 2px;
+  }
+  .bm-ratio-text {
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .bm-ratio-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .bm-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: var(--radius-xs);
+    font-size: 12px;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+  .bm-item:hover { background: var(--accent-bg); }
+  .bm-star {
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 12px;
+  }
+  .bm-source {
+    margin-left: auto;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    background: var(--card);
+    border-radius: 100px;
+    border: 1px solid var(--border);
+  }
+  .bm-comment {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* ===== Poster Card — 1 col ===== */
+  .bento-poster {
+    grid-column: 4;
+    grid-row: 3;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: linear-gradient(145deg, #1A1A2E 0%, #0A0A0F 100%);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 30%, rgba(99,102,241,0.15), transparent 50%);
+  }
+  .poster-preview .p-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #A78BFA;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .poster-preview .p-time {
+    font-size: 40px;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    position: relative;
+  }
+  .poster-preview .p-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+    position: relative;
+  }
+  .poster-preview .p-cats {
+    display: flex;
+    gap: 5px;
+    margin-top: 12px;
+    position: relative;
+  }
+  .poster-preview .p-cat {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .poster-btn {
+    padding: 10px 24px;
+    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+  }
+  .poster-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+  }
+
+  /* ===== Animations ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .bento { animation: fadeUp 0.5s ease both; }
+  .bento-hero { animation-delay: 0s; }
+  .bento-platform { animation-delay: 0.05s; }
+  .bento-time { animation-delay: 0.1s; }
+  .bento-category { animation-delay: 0.15s; }
+  .bento-heatmap { animation-delay: 0.2s; }
+  .bento-discovery { animation-delay: 0.25s; }
+  .bento-bookmarks { animation-delay: 0.3s; }
+  .bento-poster { animation-delay: 0.35s; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .dashboard {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .bento-hero { grid-column: 1 / 3; }
+    .bento-platform { grid-column: 1 / 3; flex-direction: row; justify-content: space-between; }
+    .bento-time { grid-column: 1; }
+    .bento-category { grid-column: 2; }
+    .bento-heatmap { grid-column: 1 / 3; }
+    .bento-discovery { grid-column: 1 / 3; }
+    .bento-bookmarks { grid-column: 1; }
+    .bento-poster { grid-column: 2; }
+  }
+  @media (max-width: 600px) {
+    body { padding: 12px; }
+    .dashboard {
+      grid-template-columns: 1fr;
+    }
+    .bento-hero, .bento-platform, .bento-heatmap, .bento-discovery,
+    .bento-time, .bento-category, .bento-bookmarks, .bento-poster {
+      grid-column: 1;
+    }
+    .bento-hero .hero-title { font-size: 32px; }
+    .time-number { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- Hero — 3 cols -->
+  <div class="bento bento-hero">
+    <div>
+      <h1 class="hero-title">刷会的<br><span class="dim">都是自个儿的</span></h1>
+    </div>
+    <div class="hero-meta">
+      <div class="date">2026.05.18 · SUN</div>
+      <div class="tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+    </div>
+  </div>
+
+  <!-- Platform — 1 col -->
+  <div class="bento bento-platform">
+    <div class="card-label">PLATFORM</div>
+    <div class="platform-pills">
+      <div class="platform-pill active">全部</div>
+      <div class="platform-pill">B站</div>
+      <div class="platform-pill">抖音</div>
+      <div class="platform-pill">快手</div>
+      <div class="platform-pill">小红书</div>
+    </div>
+  </div>
+
+  <!-- Time — 1 col -->
+  <div class="bento bento-time">
+    <div class="card-label">TODAY</div>
+    <div class="time-number">3<span class="time-colon">:</span>42</div>
+    <div class="time-label">今日刷视频时长</div>
+    <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+  </div>
+
+  <!-- Category — 1 col -->
+  <div class="bento bento-category">
+    <div class="card-label">CATEGORIES</div>
+    <div class="cat-stack-bar">
+      <div class="cat-segment" style="width:35%;background:var(--accent-start)"></div>
+      <div class="cat-segment" style="width:28%;background:var(--accent-soft)"></div>
+      <div class="cat-segment" style="width:20%;background:rgba(99,102,241,0.3)"></div>
+      <div class="cat-segment" style="width:17%;background:var(--text-muted)"></div>
+    </div>
+    <div class="cat-legend">
+      <div class="cat-legend-item">
+        <div class="cat-legend-dot" style="background:var(--accent-start)"></div>
+        美食 <span class="cat-legend-pct">35%</span>
+      </div>
+      <div class="cat-legend-item">
+        <div class="cat-legend-dot" style="background:var(--accent-soft)"></div>
+        游戏 <span class="cat-legend-pct">28%</span>
+      </div>
+      <div class="cat-legend-item">
+        <div class="cat-legend-dot" style="background:rgba(99,102,241,0.3)"></div>
+        科技 <span class="cat-legend-pct">20%</span>
+      </div>
+      <div class="cat-legend-item">
+        <div class="cat-legend-dot" style="background:var(--text-muted)"></div>
+        其他 <span class="cat-legend-pct">17%</span>
+      </div>
+    </div>
+    <div class="cat-insight">
+      你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+    </div>
+  </div>
+
+  <!-- Heatmap — 2 cols -->
+  <div class="bento bento-heatmap">
+    <div class="card-label">HEATMAP</div>
+    <div class="heatmap-header">
+      <h3>30 天热力图</h3>
+      <div class="heatmap-legend-row">
+        <span>少</span>
+        <div class="legend-block" style="background:rgba(99,102,241,0.12)"></div>
+        <div class="legend-block" style="background:rgba(99,102,241,0.22)"></div>
+        <div class="legend-block" style="background:rgba(99,102,241,0.36)"></div>
+        <div class="legend-block" style="background:rgba(99,102,241,0.55)"></div>
+        <div class="legend-block" style="background:rgba(99,102,241,0.80)"></div>
+        <span>多</span>
+      </div>
+    </div>
+    <div class="heatmap-grid">
+      <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+      <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+      <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+      <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+      <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+      <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+      <div class="h-cell l2"></div><div class="h-cell"></div>
+    </div>
+    <div class="heat-stats-row">
+      <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+      <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+      <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+      <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+    </div>
+  </div>
+
+  <!-- Discovery — 2 cols -->
+  <div class="bento bento-discovery">
+    <div class="card-label">DISCOVERY</div>
+    <div class="pref-grid">
+      <div class="pref-card">
+        <div class="pref-emoji">🫏</div>
+        <div class="pref-type">新兴趣</div>
+        <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+      </div>
+      <div class="pref-card">
+        <div class="pref-emoji">🍳</div>
+        <div class="pref-type">趋势</div>
+        <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+      </div>
+      <div class="pref-card">
+        <div class="pref-emoji">🌙</div>
+        <div class="pref-type">规律</div>
+        <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookmarks — 1 col -->
+  <div class="bento bento-bookmarks">
+    <div class="card-label">BOOKMARKS</div>
+    <div class="bm-header">
+      <div class="bm-ratio-bar">
+        <div class="bm-ratio-visual">
+          <div class="bm-ratio-fill" style="width:6%"></div>
+        </div>
+        <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+      </div>
+    </div>
+    <div class="bm-list">
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        红烧肉的正确做法，肥而不腻
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        2026 前端趋势：Signal 成为主流
+        <span class="bm-source">B站</span>
+      </div>
+      <div class="bm-item">
+        <span class="bm-star">★</span>
+        5 个习惯让你早上自然醒
+        <span class="bm-source">抖音</span>
+      </div>
+    </div>
+    <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+  </div>
+
+  <!-- Poster — 1 col -->
+  <div class="bento bento-poster">
+    <div class="card-label">POSTER</div>
+    <div class="poster-preview">
+      <div class="p-title">刷会的都是自个儿的</div>
+      <div class="p-time">3:42</div>
+      <div class="p-sub">5月18日 · 周日</div>
+      <div class="p-cats">
+        <span class="p-cat" style="background:rgba(99,102,241,0.25);color:#A78BFA">美食 35%</span>
+        <span class="p-cat" style="background:rgba(99,102,241,0.12);color:rgba(167,139,250,0.6)">游戏 28%</span>
+      </div>
+    </div>
+    <button class="poster-btn">生成今日海报</button>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷会的都是自个儿的 — Y2K Digital Morning ✦</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Varela+Round&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #F8F4FF;
+    --bg-deep: #F0E8FF;
+    --bg-card: rgba(255, 255, 255, 0.82);
+    --accent: #3D2D5C;
+    --chrome-start: #C0C0C0;
+    --chrome-mid: #E8E8E8;
+    --chrome-end: #A0A0B8;
+    --pink: #FF69B4;
+    --pink-soft: rgba(255, 105, 180, 0.12);
+    --cyan: #00BFFF;
+    --cyan-soft: rgba(0, 191, 255, 0.10);
+    --violet: #8A2BE2;
+    --violet-soft: rgba(138, 43, 226, 0.10);
+    --text: #2D2044;
+    --text-dim: #5C4D7A;
+    --text-muted: #9A8DB8;
+    --border-metal: linear-gradient(135deg, #D0C0E0, #F0E8FF, #D0C0E0, #E8D8F8, #D0C0E0);
+    --gradient-silver: linear-gradient(135deg, #8A7AAA, #5C4D7A, #7A6A9A, #4D3D6D);
+    --gradient-bubble: linear-gradient(135deg, #FF69B4, #8A2BE2, #00BFFF);
+  }
+
+  body {
+    background: linear-gradient(160deg, #F8F4FF 0%, #F0E0FF 40%, #E8F0FF 70%, #F8F4FF 100%);
+    color: var(--text);
+    font-family: 'Quicksand', 'Noto Sans SC', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ===== 背景气泡装饰 — 日间柔和 ===== */
+  .bg-bubble {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.7;
+  }
+  .bg-bubble.b1 {
+    width: 300px; height: 300px; top: -8%; left: -5%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,105,180,0.10), rgba(138,43,226,0.06), transparent 70%);
+    border: 1px solid rgba(255,105,180,0.10);
+    animation: floatBubble 12s ease-in-out infinite;
+  }
+  .bg-bubble.b2 {
+    width: 220px; height: 220px; bottom: 8%; right: 3%;
+    background: radial-gradient(circle at 40% 40%, rgba(0,191,255,0.08), rgba(138,43,226,0.05), transparent 70%);
+    border: 1px solid rgba(0,191,255,0.08);
+    animation: floatBubble 15s ease-in-out infinite reverse;
+  }
+  .bg-bubble.b3 {
+    width: 160px; height: 160px; top: 40%; left: 35%;
+    background: radial-gradient(circle at 50% 50%, rgba(138,43,226,0.08), transparent 70%);
+    border: 1px solid rgba(138,43,226,0.08);
+    animation: floatBubble 10s ease-in-out infinite 3s;
+  }
+  .bg-bubble.b4 {
+    width: 100px; height: 100px; top: 15%; right: 20%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,105,180,0.07), transparent 70%);
+    border: 1px solid rgba(255,105,180,0.06);
+    animation: floatBubble 8s ease-in-out infinite 1s;
+  }
+  .bg-bubble.b5 {
+    width: 80px; height: 80px; bottom: 25%; left: 15%;
+    background: radial-gradient(circle at 50% 50%, rgba(0,191,255,0.06), transparent 70%);
+    border: 1px solid rgba(0,191,255,0.06);
+    animation: floatBubble 9s ease-in-out infinite 5s;
+  }
+
+  @keyframes floatBubble {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-15px) scale(1.03); }
+  }
+
+  /* ===== 星星装饰 — 日间用深色 ===== */
+  .star-deco {
+    position: fixed;
+    color: rgba(138, 43, 226, 0.15);
+    font-size: 14px;
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  .star-deco.s1 { top: 8%; left: 12%; animation-delay: 0s; font-size: 18px; color: rgba(255,105,180,0.25); }
+  .star-deco.s2 { top: 22%; right: 8%; animation-delay: 1s; font-size: 12px; color: rgba(0,191,255,0.25); }
+  .star-deco.s3 { bottom: 15%; left: 8%; animation-delay: 2s; font-size: 16px; color: rgba(138,43,226,0.25); }
+  .star-deco.s4 { top: 55%; right: 15%; animation-delay: 0.5s; font-size: 10px; color: rgba(255,105,180,0.20); }
+  .star-deco.s5 { top: 35%; left: 5%; animation-delay: 1.5s; font-size: 14px; color: rgba(0,191,255,0.20); }
+  .star-deco.s6 { bottom: 30%; right: 6%; animation-delay: 2.5s; font-size: 12px; color: rgba(138,43,226,0.22); }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .dashboard {
+    width: 100%;
+    padding: 20px 28px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== 顶部：Hero ===== */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(138, 43, 226, 0.12);
+  }
+  .hero-title {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4, #00BFFF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-title .dim {
+    background: linear-gradient(135deg, #9A8DB8, #7A6A9A);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 300;
+  }
+  .hero-title .star { font-size: 36px; vertical-align: super; }
+  .hero-meta {
+    text-align: right;
+    padding-bottom: 8px;
+  }
+  .hero-meta .date {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .hero-meta .tagline {
+    font-size: 16px;
+    color: var(--text);
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  .hero-meta .tagline em {
+    font-style: normal;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* 平台标签行 — 胶囊 + 渐变 */
+  .platform-row {
+    display: flex;
+    gap: 8px;
+  }
+  .platform-chip {
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    border-radius: 50px;
+    border: 1px solid rgba(138, 43, 226, 0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .platform-chip.active {
+    background: linear-gradient(135deg, rgba(255,105,180,0.2), rgba(138,43,226,0.2));
+    color: var(--violet);
+    border-color: rgba(255,105,180,0.35);
+    box-shadow: 0 0 12px rgba(255,105,180,0.12), 0 0 24px rgba(138,43,226,0.06);
+  }
+  .platform-chip:hover:not(.active) {
+    color: var(--text);
+    border-color: rgba(138, 43, 226, 0.25);
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  /* ===== 主区域 ===== */
+  .main-area {
+    display: grid;
+    grid-template-columns: 3fr 5fr 3fr;
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                var(--border-metal) border-box;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 12px rgba(138, 43, 226, 0.06);
+  }
+
+  .card-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .card-tag::before {
+    content: '✦ ';
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ===== 左栏：时间 + 分类 ===== */
+  .time-hero {
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+  .time-number {
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -4px;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Quicksand', sans-serif;
+  }
+  .time-colon {
+    opacity: 0.4;
+  }
+  .time-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .time-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: linear-gradient(135deg, rgba(255,105,180,0.08), rgba(138,43,226,0.08));
+    border: 1px solid rgba(255,105,180,0.18);
+    border-radius: 50px;
+    font-size: 12px;
+    color: var(--pink);
+    font-weight: 600;
+  }
+
+  .count-hero {
+    margin-bottom: 16px;
+    flex-shrink: 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(138, 43, 226, 0.08);
+  }
+  .count-number {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Quicksand', sans-serif;
+  }
+  .count-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .count-insight {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: linear-gradient(135deg, rgba(0,191,255,0.06), rgba(138,43,226,0.06));
+    border: 1px solid rgba(0,191,255,0.12);
+    border-radius: 50px;
+    font-size: 12px;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .cat-stack { flex: 1; display: flex; flex-direction: column; }
+  .cat-stack-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    background: rgba(138, 43, 226, 0.06);
+  }
+  .cat-segment { transition: width 0.4s ease; }
+  .cat-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    flex-shrink: 0;
+  }
+  .cat-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .cat-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cat-legend-pct {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .cat-insight {
+    margin-top: auto;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, var(--pink-soft), var(--violet-soft));
+    border-left: 3px solid var(--pink);
+    border-radius: 0 12px 12px 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .cat-insight strong {
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  /* ===== 中栏：热力图 ===== */
+  .heatmap-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .heatmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .heatmap-header h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .heatmap-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .legend-block {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 50px);
+    grid-template-rows: repeat(5, 50px);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .h-cell {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    background: rgba(138, 43, 226, 0.03);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .h-cell:hover {
+    transform: scale(1.08);
+    z-index: 2;
+  }
+  .h-cell.l1 { background: linear-gradient(135deg, rgba(255,105,180,0.15), rgba(138,43,226,0.12)); }
+  .h-cell.l2 { background: linear-gradient(135deg, rgba(255,105,180,0.22), rgba(138,43,226,0.18)); }
+  .h-cell.l3 { background: linear-gradient(135deg, rgba(255,105,180,0.32), rgba(138,43,226,0.28)); box-shadow: 0 0 6px rgba(255,105,180,0.08); }
+  .h-cell.l4 { background: linear-gradient(135deg, rgba(138,43,226,0.35), rgba(0,191,255,0.25)); box-shadow: 0 0 8px rgba(138,43,226,0.10); }
+  .h-cell.l5 { background: linear-gradient(135deg, rgba(0,191,255,0.35), rgba(138,43,226,0.45)); box-shadow: 0 0 12px rgba(0,191,255,0.12); }
+
+  .heat-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+    flex-shrink: 0;
+  }
+  .hs-item {
+    text-align: center;
+    padding: 10px 6px;
+    background: rgba(138, 43, 226, 0.03);
+    border-radius: 12px;
+    border: 1px solid rgba(138, 43, 226, 0.06);
+  }
+  .hs-val {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Quicksand', sans-serif;
+  }
+  .hs-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* 偏好发现 */
+  .pref-section {
+    margin-top: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pref-section .card-tag { margin-bottom: 8px; }
+  .pref-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1;
+  }
+  .pref-card {
+    padding: 14px 12px;
+    background: rgba(138, 43, 226, 0.03);
+    border: 1px solid rgba(138, 43, 226, 0.08);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pref-card:hover {
+    border-color: rgba(255,105,180,0.2);
+    box-shadow: 0 0 16px rgba(138,43,226,0.06);
+  }
+  .pref-card .pref-emoji {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .pref-card .pref-type {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+  .pref-card .pref-text {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+  .pref-card .pref-text strong {
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ===== 右栏 ===== */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* 收藏 */
+  .bookmark-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .bm-ratio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bm-ratio-visual {
+    width: 140px;
+    height: 5px;
+    background: rgba(138, 43, 226, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bm-ratio-fill {
+    height: 100%;
+    background: var(--gradient-bubble);
+    border-radius: 3px;
+  }
+  .bm-ratio-text {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .bm-ratio-text strong {
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+  .bm-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+  .bm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: rgba(138, 43, 226, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(138, 43, 226, 0.05);
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+  .bm-item:hover {
+    background: rgba(255,105,180,0.05);
+    border-color: rgba(255,105,180,0.12);
+  }
+  .bm-star {
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 12px;
+  }
+  .bm-source {
+    margin-left: auto;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--violet);
+    padding: 2px 8px;
+    background: linear-gradient(135deg, rgba(138,43,226,0.06), rgba(0,191,255,0.05));
+    border-radius: 50px;
+    border: 1px solid rgba(138,43,226,0.08);
+  }
+  .bm-comment {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: italic;
+    flex-shrink: 0;
+  }
+
+  /* 海报预览 */
+  .poster-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .poster-preview {
+    width: 100%;
+    aspect-ratio: 3/4;
+    max-height: 200px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #F0E0FF, #E8F0FF 50%, #F8F0FF) padding-box,
+                var(--border-metal) border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .poster-preview::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,105,180,0.08), rgba(138,43,226,0.04), transparent 50%);
+  }
+  .poster-preview .p-title {
+    font-size: 14px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--pink), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .poster-preview .p-time {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Quicksand', sans-serif;
+    position: relative;
+  }
+  .poster-preview .p-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    position: relative;
+  }
+  .poster-preview .p-cats {
+    display: flex;
+    gap: 4px;
+    margin-top: 10px;
+    position: relative;
+  }
+  .poster-preview .p-cat {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 50px;
+    font-weight: 600;
+  }
+  .poster-btn {
+    padding: 9px 24px;
+    background: linear-gradient(135deg, #8A2BE2, #FF69B4);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Quicksand', 'Noto Sans SC', sans-serif;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
+  }
+  .poster-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 200%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+  .poster-btn:hover::before {
+    left: 100%;
+  }
+  .poster-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255,105,180,0.2), 0 4px 12px rgba(138,43,226,0.15);
+  }
+
+  /* ===== 动画 ===== */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dashboard > * { animation: slideUp 0.5s ease both; }
+  .main-area { animation-delay: 0.05s; }
+
+  @media (max-width: 900px) {
+    .main-area { grid-template-columns: 1fr; }
+    .dashboard { height: auto; overflow-y: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 背景气泡 -->
+<div class="bg-bubble b1"></div>
+<div class="bg-bubble b2"></div>
+<div class="bg-bubble b3"></div>
+<div class="bg-bubble b4"></div>
+<div class="bg-bubble b5"></div>
+
+<!-- 星星装饰 -->
+<div class="star-deco s1">✦</div>
+<div class="star-deco s2">✦</div>
+<div class="star-deco s3">✦</div>
+<div class="star-deco s4">✦</div>
+<div class="star-deco s5">✦</div>
+<div class="star-deco s6">✦</div>
+
+<div class="dashboard">
+
+  <!-- 顶部 Hero -->
+  <div class="hero-section">
+    <div>
+      <h1 class="hero-title">刷会的<span class="star"> ✦</span><br><span class="dim">都是自个儿的</span></h1>
+    </div>
+    <div class="hero-meta">
+      <div class="date">2026.05.18 · SUN</div>
+      <div class="tagline">今天又刷了 <em>3 小时 42 分</em>，学到了不少吧？</div>
+    </div>
+  </div>
+
+  <!-- 平台 -->
+  <div class="platform-row">
+    <div class="platform-chip active">全部</div>
+    <div class="platform-chip">B站</div>
+    <div class="platform-chip">抖音</div>
+    <div class="platform-chip">快手</div>
+    <div class="platform-chip">小红书</div>
+  </div>
+
+  <!-- 主区域：三栏 -->
+  <div class="main-area">
+
+    <!-- 左栏：时间 + 分类 -->
+    <div class="card">
+      <div class="card-tag">TODAY</div>
+      <div class="time-hero">
+        <div class="time-number">3<span class="time-colon">:</span>42</div>
+        <div class="time-label">今日刷视频时长</div>
+        <div class="time-delta">▲ 28% 比昨天多，昨天没刷够？</div>
+      </div>
+      <div class="count-hero">
+        <div class="count-number">47</div>
+        <div class="count-label">今日播放视频数</div>
+        <div class="count-insight">▼ 12% 比昨天少，精选了？</div>
+      </div>
+      <div class="cat-stack">
+        <div class="cat-stack-bar">
+          <div class="cat-segment" style="width:35%;background:linear-gradient(135deg,#FF69B4,#8A2BE2)"></div>
+          <div class="cat-segment" style="width:28%;background:linear-gradient(135deg,#8A2BE2,#00BFFF)"></div>
+          <div class="cat-segment" style="width:20%;background:linear-gradient(135deg,#00BFFF,rgba(0,191,255,0.5))"></div>
+          <div class="cat-segment" style="width:17%;background:rgba(154,141,184,0.3)"></div>
+        </div>
+        <div class="cat-legend">
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:linear-gradient(135deg,#FF69B4,#8A2BE2)"></div>
+            美食 <span class="cat-legend-pct">35%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:linear-gradient(135deg,#8A2BE2,#00BFFF)"></div>
+            游戏 <span class="cat-legend-pct">28%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:linear-gradient(135deg,#00BFFF,rgba(0,191,255,0.5))"></div>
+            科技 <span class="cat-legend-pct">20%</span>
+          </div>
+          <div class="cat-legend-item">
+            <div class="cat-legend-dot" style="background:rgba(154,141,184,0.3)"></div>
+            其他 <span class="cat-legend-pct">17%</span>
+          </div>
+        </div>
+        <div class="cat-insight">
+          你最爱的还是吃——<strong>美食占 35%</strong>，连刷 12 个做饭视频，是不是该下厨了？
+        </div>
+      </div>
+    </div>
+
+    <!-- 中栏：热力图 + 偏好 -->
+    <div class="card heatmap-wrap">
+      <div class="card-tag">HEATMAP</div>
+      <div class="heatmap-header">
+        <h3>30 天热力图</h3>
+        <div class="heatmap-legend-row">
+          <span>少</span>
+          <div class="legend-block" style="background:linear-gradient(135deg,rgba(255,105,180,0.15),rgba(138,43,226,0.12))"></div>
+          <div class="legend-block" style="background:linear-gradient(135deg,rgba(255,105,180,0.28),rgba(138,43,226,0.22))"></div>
+          <div class="legend-block" style="background:linear-gradient(135deg,rgba(138,43,226,0.35),rgba(0,191,255,0.22))"></div>
+          <div class="legend-block" style="background:linear-gradient(135deg,rgba(138,43,226,0.42),rgba(0,191,255,0.3))"></div>
+          <div class="legend-block" style="background:linear-gradient(135deg,rgba(0,191,255,0.4),rgba(138,43,226,0.5))"></div>
+          <span>多</span>
+        </div>
+      </div>
+      <div class="heatmap-grid">
+        <div class="h-cell l3"></div><div class="h-cell l2"></div><div class="h-cell l4"></div>
+        <div class="h-cell l5"></div><div class="h-cell l3"></div><div class="h-cell l1"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div>
+        <div class="h-cell l4"></div><div class="h-cell l2"></div><div class="h-cell l4"></div><div class="h-cell l3"></div>
+        <div class="h-cell l2"></div><div class="h-cell l1"></div><div class="h-cell l3"></div>
+        <div class="h-cell l5"></div><div class="h-cell l5"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l3"></div><div class="h-cell l4"></div><div class="h-cell l2"></div>
+        <div class="h-cell l1"></div><div class="h-cell l3"></div><div class="h-cell l5"></div><div class="h-cell l4"></div>
+        <div class="h-cell l2"></div><div class="h-cell"></div>
+      </div>
+      <div class="heat-stats-row">
+        <div class="hs-item"><div class="hs-val">4.2h</div><div class="hs-label">日均</div></div>
+        <div class="hs-item"><div class="hs-val">6.8h</div><div class="hs-label">单日最高</div></div>
+        <div class="hs-item"><div class="hs-val">23</div><div class="hs-label">活跃天数</div></div>
+        <div class="hs-item"><div class="hs-val">周六</div><div class="hs-label">最爱刷</div></div>
+      </div>
+
+      <!-- 偏好发现 -->
+      <div class="pref-section">
+        <div class="card-tag">DISCOVERY</div>
+        <div class="pref-grid">
+          <div class="pref-card">
+            <div class="pref-emoji">🫏</div>
+            <div class="pref-type">新兴趣</div>
+            <div class="pref-text">迷上了<strong>修驴蹄子</strong>，连续 5 天了</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🍳</div>
+            <div class="pref-type">趋势</div>
+            <div class="pref-text">美食从周末看变成<strong>每天看</strong>，要转行？</div>
+          </div>
+          <div class="pref-card">
+            <div class="pref-emoji">🌙</div>
+            <div class="pref-type">规律</div>
+            <div class="pref-text">80% 在<strong>22 点后</strong>看的，夜猫子实锤</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：收藏 + 海报 -->
+    <div class="right-col">
+      <div class="card bookmark-section">
+        <div class="card-tag">BOOKMARKS</div>
+        <div class="bm-header">
+          <div class="bm-ratio-bar">
+            <div class="bm-ratio-visual">
+              <div class="bm-ratio-fill" style="width:6%"></div>
+            </div>
+            <div class="bm-ratio-text"><strong>3</strong> / 47 有用</div>
+          </div>
+        </div>
+        <div class="bm-list">
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            红烧肉的正确做法，肥而不腻
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            2026 前端趋势：Signal 成为主流
+            <span class="bm-source">B站</span>
+          </div>
+          <div class="bm-item">
+            <span class="bm-star">★</span>
+            5 个习惯让你早上自然醒
+            <span class="bm-source">抖音</span>
+          </div>
+        </div>
+        <div class="bm-comment">刷的时候觉得都有用，回头一看……</div>
+      </div>
+
+      <div class="card poster-section">
+        <div class="poster-preview">
+          <div class="p-title">刷会的都是自个儿的</div>
+          <div class="p-time">3:42</div>
+          <div class="p-sub">5月18日 · 周日</div>
+          <div class="p-cats">
+            <span class="p-cat" style="background:linear-gradient(135deg,rgba(255,105,180,0.15),rgba(138,43,226,0.12));color:#D63384">美食 35%</span>
+            <span class="p-cat" style="background:linear-gradient(135deg,rgba(138,43,226,0.12),rgba(0,191,255,0.08));color:#7B2FCC">游戏 28%</span>
+          </div>
+        </div>
+        <button class="poster-btn">✦ 生成今日海报</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

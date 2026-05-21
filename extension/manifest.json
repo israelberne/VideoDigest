@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "VideoDigest — 刷会的都是自个儿的",
+  "version": "0.1.0",
+  "description": "视频消费追踪工具，让你知道刷了什么、学到了什么",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*.bilibili.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.bilibili.com/*"],
+      "js": ["content/bilibili.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "刷会的都是自个儿的 ✦"
+  },
+  "commands": {
+    "bookmark-current": {
+      "suggested_key": { "default": "Alt+S" },
+      "description": "标记当前视频有用"
+    }
+  }
+}

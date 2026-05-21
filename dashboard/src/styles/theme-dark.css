@@ -1,0 +1,118 @@
+/* Y2K Digital — 夜间模式 */
+[data-theme='dark'] {
+  --bg: #0D0B1A;
+  --bg-deep: #080614;
+  --bg-gradient: linear-gradient(160deg, #0D0B1A 0%, #1A0E3A 40%, #0A0A2E 70%, #0D0B1A 100%);
+  --bg-card: rgba(20, 16, 40, 0.85);
+  --bg-card-solid: #141028;
+  --accent: #E8E8E8;
+  --chrome-start: #C0C0C0;
+  --chrome-mid: #E8E8E8;
+  --chrome-end: #A0A0B8;
+  --pink: #FF69B4;
+  --pink-soft: rgba(255, 105, 180, 0.15);
+  --cyan: #00BFFF;
+  --cyan-soft: rgba(0, 191, 255, 0.12);
+  --violet: #8A2BE2;
+  --violet-soft: rgba(138, 43, 226, 0.15);
+  --text: #F0F0F8;
+  --text-dim: #B8B8D4;
+  --text-muted: #7A7A9E;
+  --border: rgba(192, 192, 208, 0.3);
+  --border-metal: linear-gradient(135deg, #8888A0, #C0C0D0, #8888A0, #D0D0E0, #8888A0);
+  --gradient-silver: linear-gradient(135deg, #C0C0C0, #E8E8E8, #A8A8C0, #E0E0F0);
+  --gradient-bubble: linear-gradient(135deg, #FF69B4, #8A2BE2, #00BFFF);
+  --gradient-bubble-text: linear-gradient(135deg, #FF69B4, #8A2BE2, #00BFFF);
+  --gradient-title: linear-gradient(135deg, #C0C0C0, #E8E8E8, #A8A8C0, #E0E0F0);
+  --gradient-subtitle: linear-gradient(135deg, #7A7A9E, #B0B0CC);
+  --bubble-shadow: 0 0 20px rgba(255, 105, 180, 0.15), 0 0 20px rgba(138, 43, 226, 0.15);
+  --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --star-opacity: 0.2;
+
+  /* Hero */
+  --gradient-hero: linear-gradient(135deg, #C0C0C0, #E8E8E8, #A8A8C0, #E0E0F0);
+  --gradient-hero-dim: linear-gradient(135deg, #7A7A9E, #B0B0CC);
+  --hero-border: 1px solid rgba(192, 192, 208, 0.12);
+
+  /* Bubbles */
+  --bubble-b1-bg: radial-gradient(circle at 30% 30%, rgba(255,105,180,0.08), rgba(138,43,226,0.04), transparent 70%);
+  --bubble-b1-border: rgba(255,105,180,0.06);
+  --bubble-b2-bg: radial-gradient(circle at 40% 40%, rgba(0,191,255,0.07), rgba(138,43,226,0.03), transparent 70%);
+  --bubble-b2-border: rgba(0,191,255,0.05);
+  --bubble-b3-bg: radial-gradient(circle at 50% 50%, rgba(138,43,226,0.06), transparent 70%);
+  --bubble-b3-border: rgba(138,43,226,0.05);
+  --bubble-b4-bg: radial-gradient(circle at 50% 50%, rgba(255,105,180,0.05), transparent 70%);
+  --bubble-b4-border: rgba(255,105,180,0.04);
+  --bubble-b5-bg: radial-gradient(circle at 50% 50%, rgba(0,191,255,0.05), transparent 70%);
+  --bubble-b5-border: rgba(0,191,255,0.04);
+  --bubble-opacity: 0.6;
+
+  /* Stars */
+  --star-s1-color: rgba(255,105,180,0.2);
+  --star-s2-color: rgba(0,191,255,0.2);
+  --star-s3-color: rgba(138,43,226,0.2);
+  --star-s4-color: rgba(255,105,180,0.15);
+  --star-s5-color: rgba(0,191,255,0.15);
+  --star-s6-color: rgba(138,43,226,0.18);
+  --star-default-color: rgba(255, 255, 255, 0.12);
+
+  /* Chips */
+  --chip-border: rgba(192, 192, 208, 0.15);
+  --chip-bg: rgba(20, 16, 40, 0.5);
+  --chip-active-bg: linear-gradient(135deg, rgba(255,105,180,0.25), rgba(138,43,226,0.25));
+  --chip-active-color: #fff;
+  --chip-active-border: rgba(255,105,180,0.35);
+  --chip-active-shadow: 0 0 12px rgba(255,105,180,0.15), 0 0 24px rgba(138,43,226,0.08);
+  --chip-hover-border: rgba(192, 192, 208, 0.3);
+  --chip-hover-bg: rgba(40, 32, 70, 0.5);
+
+  /* Time/Count */
+  --gradient-time: linear-gradient(135deg, #C0C0C0, #E8E8E8, #A8A8C0, #E0E0F0);
+  --delta-up-bg: linear-gradient(135deg, rgba(255,105,180,0.1), rgba(138,43,226,0.1));
+  --delta-up-border: rgba(255,105,180,0.2);
+  --delta-down-bg: linear-gradient(135deg, rgba(0,191,255,0.08), rgba(138,43,226,0.08));
+  --delta-down-border: rgba(0,191,255,0.15);
+  --delta-flat-bg: rgba(192,192,208,0.06);
+  --delta-flat-border: rgba(192,192,208,0.12);
+  --count-border: 1px solid rgba(192,192,208,0.08);
+
+  /* Category */
+  --cat-bar-bg: rgba(255,255,255,0.04);
+
+  /* Heatmap */
+  --h-cell-empty: rgba(255,255,255,0.02);
+  --h-cell-l1: linear-gradient(135deg, rgba(255,105,180,0.2), rgba(138,43,226,0.15));
+  --h-cell-l2: linear-gradient(135deg, rgba(255,105,180,0.3), rgba(138,43,226,0.25));
+  --h-cell-l3: linear-gradient(135deg, rgba(255,105,180,0.4), rgba(138,43,226,0.35));
+  --h-cell-l4: linear-gradient(135deg, rgba(138,43,226,0.5), rgba(0,191,255,0.35));
+  --h-cell-l5: linear-gradient(135deg, rgba(0,191,255,0.5), rgba(138,43,226,0.6));
+  --h-shadow-l3: 0 0 6px rgba(255,105,180,0.1);
+  --h-shadow-l4: 0 0 8px rgba(138,43,226,0.15);
+  --h-shadow-l5: 0 0 12px rgba(0,191,255,0.2);
+  --hs-item-bg: rgba(255,255,255,0.02);
+  --hs-item-border: rgba(192,192,208,0.06);
+
+  /* Preference */
+  --pref-card-bg: rgba(255,255,255,0.02);
+  --pref-card-border: rgba(192,192,208,0.08);
+  --pref-card-hover-shadow: 0 0 16px rgba(138,43,226,0.08);
+  --gradient-pref-strong: linear-gradient(135deg, var(--pink), var(--cyan));
+
+  /* Bookmark */
+  --bm-ratio-bg: rgba(255,255,255,0.06);
+  --bm-item-bg: rgba(255,255,255,0.02);
+  --bm-item-border: rgba(192,192,208,0.05);
+  --bm-item-hover-bg: rgba(255,105,180,0.04);
+  --bm-item-hover-border: rgba(255,105,180,0.12);
+  --bm-source-color: var(--text-muted);
+  --bm-source-bg: linear-gradient(135deg, rgba(138,43,226,0.1), rgba(0,191,255,0.08));
+  --bm-source-border: rgba(138,43,226,0.1);
+
+  /* Poster */
+  --poster-bg: linear-gradient(160deg, #1A1040, #0D0B1A 50%, #0A0820);
+  --poster-overlay: radial-gradient(circle at 30% 30%, rgba(255,105,180,0.06), rgba(138,43,226,0.03), transparent 50%);
+  --poster-btn-bg: var(--gradient-silver);
+  --poster-btn-color: #1A1040;
+  --poster-btn-shadow: 0 6px 20px rgba(255,105,180,0.15), 0 4px 12px rgba(138,43,226,0.1);
+  --report-overlay-bg: rgba(13, 11, 26, 0.75);
+}
